@@ -92,7 +92,9 @@ OYUNCU DURUMU:
 - Aşama: ${r.name} (${r.sub}) [Büyük Aşama Seviyesi: ${getMajorRealmTier(G.realmIdx)}], Qi: %${G.qiProgress}, Savaş Gücü: ${getCombatPower()}, Sağlık: %${G.health}, İç İblis: %${G.heartDemon}, Karma: ${G.karma}
 - Ruh Kökü: ${G.root.rootName} (${G.root.physique}), Tarikat: ${G.sect ? (G.sect.id === 'custom' ? `${G.sect.name} [Kurucu Patrik · Kademe ${G.sect.tier || 1} · ${G.sect.disciples || 12} Mürit · Merkez: ${G.sect.hq || loc.name}]` : `${G.sect.name} (${SECT_RANKS[G.sect.rankIdx]})`) : 'Bağımsız'}, Mağara Evi: ${(G.cave && G.cave.claimed) ? (G.cave.locationName || 'Açık') : 'Yok'}, Küçük Dünya: ${(G.pocketWorld && G.pocketWorld.unlocked) ? `Açık (Sv.${G.pocketWorld.level})` : 'Yok'}
 - Konum: ${loc.name} | Eyalet: ${getLocationDomain(loc)} | Hikâye Evresi: ${loc.storyPhase || "Diyar Yolculuğu"} | Olay Yerleri: ${loc.landmarks || loc.name} | Yerel Güçler: ${loc.keyNpcs || loc.faction || "Yerel tarikatlar"} (Tehlike: ${loc.danger}), Ruh Taşı: ${G.stonesLow} Alt / ${G.stonesMid} Orta
-- Prestij Kozmetik: ${getActiveCosmeticColors().robe.name} / ${getActiveCosmeticColors().aura.name} | Nadir Malzemeler: ${G.mats ? `${G.mats.beastCore} Çekirdek, ${G.mats.runeStone} Rün, ${G.mats.bloodEssence} Kan Özü` : "Yok"}
+- Prestij Kozmetik: ${getActiveCosmeticColors().robe.name} / ${getActiveCosmeticColors().aura.name}
+- Kadın NPC Kıyafet Tercihleri: ${typeof Npc3DWardrobeEngine !== 'undefined' ? Npc3DWardrobeEngine.getAINpcSummary() : ''}
+- Karakter Görünüşü & Kıyafet: ${typeof WardrobeEngine !== 'undefined' ? WardrobeEngine.getAIDescription() : 'Standart Xianxia gezgini'} | Nadir Malzemeler: ${G.mats ? `${G.mats.beastCore} Çekirdek, ${G.mats.runeStone} Rün, ${G.mats.bloodEssence} Kan Özü` : "Yok"}
 - Dao Eşleri: ${compTxt} | Bağımsız Usta (Shifu): ${G.master ? `${G.master.name} (${G.master.lawName}, İlişki +${G.master.affinity || 25})` : "Yok"} | Çırak: ${G.disciple ? `${G.disciple.name} (${G.disciple.gender === "female" ? "Kadın" : "Erkek"}, Sv.${G.disciple.level})` : "Yok"}
 - Tanınan Karakterler: ${topNpcs}
 - Aktif Hikâye Görevleri: ${activeQuestsTxt}

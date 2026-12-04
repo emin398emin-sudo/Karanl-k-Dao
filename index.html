@@ -71,6 +71,10 @@
           <i data-lucide="box" class="w-4 h-4"></i>
           <span class="hidden lg:inline">3D Vitrin</span>
         </button>
+        <button id="btn-open-wardrobe" type="button" title="Karakter Görünüşü & Gardırop Stüdyosu" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-amber-950/75 border border-amber-400/60 text-amber-100 hover:bg-amber-500 hover:text-slate-950 inline-flex items-center gap-1.5 text-xs font-bold transition">
+          <i data-lucide="shirt" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Gardırop</span>
+        </button>
         <button id="btn-open-cosmetics" type="button" title="Destansı Prestij Kozmetikleri" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-amber-500/50 text-amber-200 hover:bg-amber-950/60 inline-flex items-center gap-1.5 text-xs">
           <i data-lucide="crown" class="w-4 h-4"></i>
           <span class="hidden lg:inline">Kozmetik</span>
@@ -1181,6 +1185,13 @@
 
         <!-- TAB 4B: NPC RELATIONSHIPS -->
         <div id="tab-relations" class="hidden space-y-4">
+          <div class="rounded-2xl bg-gradient-to-r from-rose-950/50 via-[#12141e] to-indigo-950/50 border border-rose-500/40 p-3.5 flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div class="font-xianxia text-sm font-bold text-rose-200">✨ 3D Kadın NPC Vitrini &amp; Kişiye Özel Gardırop</div>
+              <div class="text-[11px] text-slate-300">Her kadın NPC kendi mizacına uygun benzersiz tarzla gelir; Antik/Modern 5 kategoride dilediğin gibi giydir.</div>
+            </div>
+            <button id="btn-open-npc-3d" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold transition">3D NPC Gardırobunu Aç</button>
+          </div>
           <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div>
@@ -1340,6 +1351,7 @@
 
       <!-- RIGHT COLUMN: MANDATORY FIXED STATUS PANEL -->
       <aside id="status-sidebar" class="hidden lg:block lg:col-span-4">
+        <div id="wardrobe-sidebar-slot" class="mb-3"></div>
         <div class="sticky top-20 rounded-2xl bg-[#111318] border border-slate-800/90 p-4 sm:p-5 space-y-3.5 shadow-2xl">
           <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
             <h2 class="font-xianxia text-sm font-bold text-amber-300 tracking-wider flex items-center gap-2">
@@ -1690,6 +1702,79 @@
   <script src="src/modules/12-showcase-3d.js"></script>
   <script src="src/modules/13-pwa-mobile.js"></script>
   <script src="src/modules/14-polish-audio-cloud.js"></script>
+  <script src="src/modules/15-appearance-wardrobe.js"></script>
+  <script src="src/modules/16-npc-3d-wardrobe.js"></script>
+  <!-- MODAL: MODÜL 16 3D KADIN NPC VİTRİNİ & GARDIROP STÜDYOSU -->
+  <div id="modal-npc-3d" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-3xl rounded-2xl bg-[#0e1018] border border-rose-500/60 p-4 sm:p-5 space-y-3 shadow-2xl max-h-[92vh] overflow-y-auto">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-2.5">
+        <div class="min-w-0">
+          <div class="flex items-center gap-2">
+            <h3 class="font-xianxia text-base font-bold text-rose-200">✨ 3D Kadın NPC Vitrini</h3>
+            <select id="npc3d-select" class="rounded-lg bg-slate-900 border border-rose-500/40 text-xs text-rose-100 px-2 py-1 focus:outline-none"></select>
+          </div>
+          <p id="npc3d-vibe" class="text-[11px] text-slate-400 mt-0.5 truncate">Mizacına uygun özgün tarz</p>
+        </div>
+        <button id="btn-close-npc-3d" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-start">
+        <div class="md:col-span-5 space-y-2">
+          <div id="npc3d-canvas-host" class="w-full h-[300px] sm:h-[360px] rounded-2xl overflow-hidden border border-rose-500/35 bg-gradient-to-b from-[#171226] via-[#0c0f1a] to-[#06070c] touch-none cursor-grab"></div>
+          <div class="flex items-center justify-between gap-1.5">
+            <div class="inline-flex gap-1">
+              <button id="btn-npc3d-zoom-in" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">+</button>
+              <button id="btn-npc3d-zoom-out" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">−</button>
+              <button id="btn-npc3d-spin" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px]">Dönüş: Açık</button>
+            </div>
+            <button id="btn-npc3d-reset" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-amber-500/40 text-amber-200 hover:bg-amber-950 text-[11px] font-semibold">İmza Tarzına Dön</button>
+          </div>
+        </div>
+
+        <div class="md:col-span-7 space-y-3">
+          <div class="flex gap-1.5">
+            <button type="button" data-npc3d-tab="outfit" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-bold bg-rose-500 text-white">Kıyafet &amp; Desen</button>
+            <button type="button" data-npc3d-tab="hair" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Saç, Göz &amp; Poz</button>
+            <button type="button" data-npc3d-tab="extras" class="flex-1 py-1.5 px-2 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Çorap, Kanat &amp; Taç</button>
+          </div>
+          <div id="npc3d-controls-body" class="space-y-3 max-h-[52vh] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL: MODÜL 15 KARAKTER GÖRÜNÜŞ & XİANXİA GARDIROP STÜDYOSU -->
+  <div id="modal-wardrobe" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-[#0e1118] border border-amber-500/60 p-4 sm:p-5 space-y-3.5 shadow-2xl max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h3 class="font-xianxia text-base font-bold text-amber-200">Karakter Görünüşü &amp; Xianxia Gardırobu</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Temel stiller ücretsizdir; destansı zırh, kanat ve silahlar başarıyla açılır. 3D Vitrin ve Canlı AI ile tam uyumludur.</p>
+        </div>
+        <button id="btn-close-wardrobe" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-start">
+        <div class="sm:col-span-4 space-y-2">
+          <div id="wardrobe-svg-preview" class="w-40 h-44 sm:w-full sm:h-52 mx-auto rounded-2xl overflow-hidden border border-amber-500/40 bg-[#070910]"></div>
+          <p id="wardrobe-summary-line" class="text-[10px] text-slate-400 leading-relaxed text-center"></p>
+          <button id="btn-wardrobe-open-3d" type="button" class="w-full py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition">3D Vitrinde 360° Gör</button>
+        </div>
+
+        <div class="sm:col-span-8 space-y-3">
+          <div class="flex gap-1.5">
+            <button type="button" data-wardrobe-tab="face" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-bold bg-amber-500 text-slate-950">Saç &amp; Yüz</button>
+            <button type="button" data-wardrobe-tab="clothes" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Kıyafet &amp; Taç</button>
+            <button type="button" data-wardrobe-tab="gear" class="flex-1 py-1.5 px-2.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">Silah &amp; Kanat</button>
+          </div>
+          <div id="wardrobe-options-body" class="space-y-3.5 max-h-[52vh] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
   <!-- MODAL: FAZ 3 CROSS-DEVICE SAVE TRANSFER -->
   <div id="modal-save-transfer" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-lg rounded-2xl bg-[#0e1118] border border-sky-500/60 p-5 space-y-4 shadow-2xl">

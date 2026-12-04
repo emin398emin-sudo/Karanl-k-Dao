@@ -1,4 +1,4 @@
-const CACHE_NAME = 'karanlik-dao-final-v3';
+const CACHE_NAME = 'karanlik-dao-final-v5';
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -18,6 +18,8 @@ const CORE_ASSETS = [
   "./src/modules/12-showcase-3d.js",
   "./src/modules/13-pwa-mobile.js",
   "./src/modules/14-polish-audio-cloud.js",
+  "./src/modules/15-appearance-wardrobe.js",
+  "./src/modules/16-npc-3d-wardrobe.js",
   "./assets/images/art_01.jpg",
   "./assets/images/art_02.jpg",
   "./assets/images/art_03.jpg",

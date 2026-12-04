@@ -457,6 +457,7 @@
             ${!n.dead ? `
               <div class="flex flex-wrap gap-1.5 pt-1">
                 <button type="button" data-npc-idx="${idx}" data-npc-act="gift" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-600 hover:text-slate-950 text-slate-200 text-[11px] font-medium transition">Hediye Sun (12 Taş)</button>
+                ${(n.gender === 'female' || /abla|azize|prenses|hanım|leydi|kraliçe|rahibe|su |yue |lin |bai |ye |mei|qing|ling|yan|wan|shuang/i.test(n.name || '')) ? `<button type="button" data-npc-3d-open="${idx}" class="px-2.5 py-1.5 rounded-lg bg-rose-950/80 hover:bg-rose-500 hover:text-white border border-rose-500/60 text-rose-200 text-[11px] font-bold transition">✨ 3D Gör &amp; Giydir</button>` : ''}
                 <button type="button" data-npc-idx="${idx}" data-npc-act="chat" class="px-2.5 py-1.5 rounded-lg bg-teal-600 hover:bg-teal-500 text-slate-950 text-[11px] font-bold transition">💬 Serbest Konuş</button>
                 <button type="button" data-npc-idx="${idx}" data-npc-act="talk" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-teal-600 hover:text-slate-950 text-slate-200 text-[11px] font-medium transition">Dao Paylaşımı</button>
                 <button type="button" data-npc-idx="${idx}" data-npc-act="favor" ${aff < 35 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-lg bg-teal-950/70 hover:bg-teal-600 hover:text-slate-950 disabled:opacity-40 border border-teal-700/50 text-teal-200 text-[11px] font-medium transition">Destek İste (+35)</button>
@@ -480,6 +481,14 @@
           </div>
         `;
       }).join('');
+      rGrid.querySelectorAll('button[data-npc-3d-open]').forEach(b => {
+        b.addEventListener('click', () => {
+          const npc = G.npcs[Number(b.dataset.npc3dOpen)];
+          if (!npc || typeof Npc3DWardrobeEngine === 'undefined') return;
+          const mc = typeof MAIN_CAST !== 'undefined' ? MAIN_CAST.find(c => c.name === npc.name || c.id === npc.id) : null;
+          Npc3DWardrobeEngine.openForNpc(mc ? mc.id : (npc.id || npc.name), npc.name);
+        });
+      });
       rGrid.querySelectorAll('button[data-npc-act]').forEach(b => {
         b.addEventListener('click', () => interactNpc(Number(b.dataset.npcIdx), b.dataset.npcAct));
       });
