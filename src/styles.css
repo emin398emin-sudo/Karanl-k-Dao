@@ -1,0 +1,161 @@
+@import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;800&family=Inter:wght@300;400;500;600;700&display=swap');
+
+    :root {
+      --bg-obsidian: #0a0b0e;
+      --bg-panel: #111318;
+      --bg-card: #161922;
+      --border-dim: #242938;
+      --accent-jade: #2dd4bf;
+      --accent-gold: #d4a353;
+      --accent-crimson: #dc2626;
+      --accent-purple: #a855f7;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-obsidian);
+      color: #e2e8f0;
+      overflow-x: hidden;
+    }
+
+    .font-xianxia {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    /* Subtle dark ink scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: #0d0f14; }
+    ::-webkit-scrollbar-thumb { background: #2a3142; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #3f4a63; }
+
+    .jade-glow {
+      box-shadow: 0 0 24px rgba(45, 212, 191, 0.12);
+    }
+    .crimson-glow {
+      box-shadow: 0 0 24px rgba(220, 38, 38, 0.16);
+    }
+    .gold-glow {
+      box-shadow: 0 0 20px rgba(212, 163, 83, 0.16);
+    }
+
+    .choice-btn {
+      transition: all 0.18s ease;
+    }
+    .choice-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      border-color: rgba(212, 163, 83, 0.55);
+      background-color: #1c212e;
+    }
+
+    @keyframes pulseMist {
+      0%, 100% { opacity: 0.45; }
+      50% { opacity: 0.75; }
+    }
+    .animate-mist {
+      animation: pulseMist 6s ease-in-out infinite;
+    }
+
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes screenShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-3px); }
+      80% { transform: translateX(3px); }
+    }
+    .animate-shake { animation: screenShake 0.36s ease-in-out; }
+    @keyframes floatDmg {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) scale(1.15); }
+    }
+    .animate-float-dmg { animation: floatDmg 0.85s ease-out forwards; }
+
+    /* Dynamic Dao Path Themes */
+    html[data-dao-theme="righteous"] { --bg-obsidian: #080d0e; }
+    html[data-dao-theme="demonic"] { --bg-obsidian: #0e080b; }
+    html[data-dao-theme="loner"] { --bg-obsidian: #0a0b0e; }
+
+    /* Mobile & Tablet Tap Ergonomics */
+    button, select, input { touch-action: manipulation; }
+    @media (max-width: 640px) {
+      .game-tab-btn { min-height: 46px; }
+    }
+      /* Xianxia Live Animations: Character Breathing, Realm Aura, Rotating Formations & Qi Motes */
+    @keyframes daoBreathe {
+      0%, 100% { transform: translateY(0px) scale(1); }
+      50% { transform: translateY(-2.5px) scale(1.018); }
+    }
+    @keyframes daoAuraPulse {
+      0%, 100% { box-shadow: 0 0 10px rgba(45, 212, 191, 0.35), 0 0 20px rgba(245, 158, 11, 0.15); }
+      50% { box-shadow: 0 0 18px rgba(45, 212, 191, 0.65), 0 0 32px rgba(245, 158, 11, 0.35); }
+    }
+    @keyframes daoSpinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes daoSpinRev {
+      from { transform: rotate(360deg); }
+      to { transform: rotate(0deg); }
+    }
+    @keyframes daoMoteRise {
+      0% { transform: translateY(18px) scale(0.7); opacity: 0; }
+      30% { opacity: 0.9; }
+      80% { opacity: 0.65; }
+      100% { transform: translateY(-48px) scale(1.2); opacity: 0; }
+    }
+    .dao-portrait-live {
+      animation: daoBreathe 3.8s ease-in-out infinite, daoAuraPulse 3.2s ease-in-out infinite;
+      will-change: transform;
+    }
+    .dao-spin-cw { animation: daoSpinSlow 24s linear infinite; transform-origin: center; }
+    .dao-spin-ccw { animation: daoSpinRev 16s linear infinite; transform-origin: center; }
+    .dao-mote {
+      position: absolute;
+      border-radius: 9999px;
+      pointer-events: none;
+      animation: daoMoteRise 4.2s ease-in-out infinite;
+    }
+    @keyframes combatHitShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px) rotate(-1.5deg); }
+      40% { transform: translateX(7px) rotate(1.5deg); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes combatSlashFx {
+      0% { opacity: 0; transform: scale(0.4) rotate(-25deg); }
+      35% { opacity: 1; transform: scale(1.12) rotate(0deg); }
+      100% { opacity: 0; transform: scale(1.35) rotate(8deg); }
+    }
+    @keyframes combatBurstFx {
+      0% { opacity: 0.95; transform: scale(0.35); }
+      100% { opacity: 0; transform: scale(1.75); }
+    }
+    .animate-hit-shake { animation: combatHitShake 0.38s ease-in-out; }
+    .animate-slash-fx { animation: combatSlashFx 0.45s ease-out forwards; }
+    .animate-burst-fx { animation: combatBurstFx 0.55s ease-out forwards; }
+    @media (prefers-reduced-motion: reduce) {
+      .dao-portrait-live, .dao-spin-cw, .dao-spin-ccw, .dao-mote { animation: none !important; }
+    }
+
+/* FAZ 2 MOBILE PWA & INTERACTIVE CANVAS POLISH */
+body {
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+  -webkit-tap-highlight-color: transparent;
+}
+#world-map-25d-canvas, #showcase3d-canvas-host {
+  touch-action: none;
+}
+
+/* FAZ 3 LITE GRAPHICS MODE */
+.lite-gfx * {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}

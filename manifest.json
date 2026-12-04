@@ -1,0 +1,20 @@
+{
+  "name": "Karanlık Dao — Xianxia Simülasyonu",
+  "short_name": "Karanlık Dao",
+  "description": "24 aşamalı, 2.5D haritalı, 3D vitrinli ve Canlı AI destekli Xianxia ruhsal gelişim simülasyonu.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0a0b0e",
+  "theme_color": "#0a0b0e",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "assets/images/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

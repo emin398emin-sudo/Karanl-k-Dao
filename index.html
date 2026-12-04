@@ -1,0 +1,1727 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <link rel="apple-touch-icon" href="assets/images/icon-512.png" />
+  <title>Karanlık Dao — Ruhsal Gelişim (Cultivation) Simülasyonu</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+  <link rel="manifest" href="manifest.json" />
+  <meta name="theme-color" content="#0a0b0e" />
+  <link rel="stylesheet" href="src/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col selection:bg-amber-500/30 selection:text-amber-100 relative">
+  <!-- Subtle Seasonal Weather Canvas -->
+  <canvas id="weather-canvas" class="fixed inset-0 w-full h-full pointer-events-none z-0 opacity-45"></canvas>
+  <!-- Visual FX Pulse Overlay (Breakthrough / Enlightenment / Damage) -->
+  <div id="fx-overlay" class="fixed inset-0 pointer-events-none z-50 opacity-0 transition-opacity duration-500"></div>
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 border-b border-slate-800/90 bg-[#0a0b0e]/95 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-3 sm:px-5 h-14 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-500/20 to-teal-500/20 border border-amber-500/40 flex items-center justify-center shrink-0">
+          <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+        </div>
+        <div class="truncate">
+          <h1 class="font-xianxia text-sm sm:text-base font-bold tracking-wider text-amber-100 truncate">KARANLIK DAO</h1>
+          <p class="text-[10px] text-slate-400 hidden sm:block tracking-wide">Xianxia Ruhsal Gelişim &amp; Nedensellik Simülatörü</p>
+        </div>
+      </div>
+
+      <div id="top-game-controls" class="hidden items-center gap-1.5 sm:gap-2">
+        <span id="top-turn-badge" class="hidden md:inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-slate-900 border border-slate-700/80 text-slate-300">
+          <i data-lucide="hourglass" class="w-3.5 h-3.5 text-amber-400"></i>
+          <span id="top-time-text">Yıl 1 · Bahar</span>
+        </span>
+        <button id="btn-mobile-status" type="button" class="lg:hidden inline-flex items-center gap-1.5 text-xs px-2.5 py-1.5 rounded-lg bg-teal-950/70 border border-teal-700/60 text-teal-200 hover:bg-teal-900/70">
+          <i data-lucide="scroll-text" class="w-3.5 h-3.5"></i>
+          <span>Durum</span>
+        </button>
+        <button id="btn-open-ai-story" type="button" title="Canlı AI Roman Motoru (Gemini API)" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-purple-950/80 border border-purple-500/60 text-purple-200 hover:bg-purple-600 hover:text-white inline-flex items-center gap-1.5 text-xs font-bold transition">
+          <i data-lucide="sparkles" class="w-4 h-4"></i>
+          <span id="ai-btn-label" class="hidden sm:inline">Canlı AI</span>
+        </button>
+        <button id="btn-open-cheat" type="button" title="Hile & İlahi Kontrol Paneli" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-amber-950/70 border border-amber-500/60 text-amber-200 hover:bg-amber-600 hover:text-slate-950 inline-flex items-center gap-1.5 text-xs font-bold transition">
+          <i data-lucide="zap" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Hile</span>
+        </button>
+        <span id="pwa-offline-pill" class="hidden text-[10px] px-2 py-1 rounded-full bg-rose-950/80 border border-rose-500/50 text-rose-200 font-semibold">Çevrimdışı</span>
+        <button id="btn-pwa-install" type="button" title="Uygulamayı Telefona Kur (PWA)" class="hidden p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-teal-950/80 border border-teal-500/60 text-teal-200 hover:bg-teal-600 hover:text-slate-950 inline-flex items-center gap-1.5 text-xs font-bold transition">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Kur</span>
+        </button>
+        <button id="btn-f3-guqin" type="button" title="Xianxia Guqin Ortam Müziği Aç/Kapat" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-emerald-500/40 text-emerald-200 hover:bg-emerald-950/60 inline-flex items-center gap-1.5 text-xs transition">
+          <i data-lucide="music-2" class="w-4 h-4"></i>
+          <span id="f3-music-label" class="hidden xl:inline">Guqin</span>
+        </button>
+        <button id="btn-open-save-transfer" type="button" title="Cihazlar Arası Kayıt Kodu Taşı (Export/Import)" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-sky-500/40 text-sky-200 hover:bg-sky-950/60 inline-flex items-center gap-1.5 text-xs transition">
+          <i data-lucide="share-2" class="w-4 h-4"></i>
+          <span class="hidden xl:inline">Kayıt Taşı</span>
+        </button>
+        <button id="btn-toggle-lite-gfx" type="button" title="Düşük RAM/Pil için Hafif Grafik Modu" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-200 inline-flex items-center gap-1.5 text-xs transition">
+          <i data-lucide="gauge" class="w-4 h-4"></i>
+          <span id="lite-gfx-label" class="hidden xl:inline">Hafif Mod</span>
+        </button>
+        <button id="btn-open-3d-showcase" type="button" title="3D Karakter, Qi Aurası & Kozmetik Vitrini" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-indigo-950/80 border border-indigo-500/60 text-indigo-200 hover:bg-indigo-600 hover:text-white inline-flex items-center gap-1.5 text-xs font-bold transition">
+          <i data-lucide="box" class="w-4 h-4"></i>
+          <span class="hidden lg:inline">3D Vitrin</span>
+        </button>
+        <button id="btn-open-cosmetics" type="button" title="Destansı Prestij Kozmetikleri" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-amber-500/50 text-amber-200 hover:bg-amber-950/60 inline-flex items-center gap-1.5 text-xs">
+          <i data-lucide="crown" class="w-4 h-4"></i>
+          <span class="hidden lg:inline">Kozmetik</span>
+        </button>
+        <button id="btn-open-codex" type="button" title="Dao Kodex & Başarımlar" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-purple-300 hover:border-purple-500/40 inline-flex items-center gap-1.5 text-xs">
+          <i data-lucide="award" class="w-4 h-4"></i>
+          <span class="hidden md:inline">Kodex</span>
+        </button>
+        <button id="btn-ambient-toggle" type="button" title="Ortam Müziği Aç / Kapat" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-teal-300 hover:border-teal-500/40 inline-flex items-center gap-1.5 text-xs">
+          <i data-lucide="music" class="w-4 h-4"></i>
+          <span class="hidden xl:inline" id="ambient-label">Müzik: Kapalı</span>
+        </button>
+        <button id="btn-audio-toggle" type="button" title="Efekt Seslerini Aç / Kapat" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-amber-300 hover:border-amber-500/40 inline-flex items-center gap-1.5 text-xs">
+          <i id="audio-icon" data-lucide="volume-2" class="w-4 h-4"></i>
+          <span class="hidden xl:inline" id="audio-label">Ses Açık</span>
+        </button>
+        <button id="btn-save-game" type="button" title="Kayıt Yuvaları (3 Slot) & Dışa Aktar" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-teal-300 hover:border-teal-500/40 inline-flex items-center gap-1.5 text-xs">
+          <i data-lucide="save" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Kayıtlar</span>
+        </button>
+        <button id="btn-open-reset" type="button" title="Yeni Oyun" class="p-1.5 sm:px-2.5 sm:py-1.5 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-rose-400 hover:border-rose-500/40 inline-flex items-center gap-1.5 text-xs">
+          <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+          <span class="hidden sm:inline">Yeni</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- CHEAT / DIVINE SANDBOX CONTROL MODAL -->
+  <div id="modal-cheat" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-2xl rounded-2xl bg-[#111318] border border-amber-500/60 p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-xianxia text-base font-bold text-amber-300">⚡ İlahi Kontrol &amp; Hile Paneli</h3>
+          <p class="text-[11px] text-slate-400">İstediğin zaman ruh taşı, aşama, nitelik (10 sınırını aşarak), yasa veya nadir hazine ekleyebilirsin.</p>
+        </div>
+        <button id="btn-close-cheat" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">Ruh Taşı &amp; Servet</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" data-cheat="low100" class="py-2 px-2.5 rounded-xl bg-amber-950/60 hover:bg-amber-600 hover:text-slate-950 border border-amber-600/50 text-amber-200 font-bold transition">+100 Alt Taş</button>
+            <button type="button" data-cheat="low1000" class="py-2 px-2.5 rounded-xl bg-amber-950/60 hover:bg-amber-600 hover:text-slate-950 border border-amber-600/50 text-amber-200 font-bold transition">+1000 Alt Taş</button>
+            <button type="button" data-cheat="mid50" class="py-2 px-2.5 rounded-xl bg-teal-950/60 hover:bg-teal-500 hover:text-slate-950 border border-teal-600/50 text-teal-200 font-bold transition">+50 Orta Taş</button>
+            <button type="button" data-cheat="high10" class="py-2 px-2.5 rounded-xl bg-purple-950/60 hover:bg-purple-500 hover:text-white border border-purple-500/50 text-purple-200 font-bold transition">+10 Üst Taş</button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider text-teal-400 font-bold">Gelişim, Aşama &amp; Sağlık</div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button type="button" data-cheat="qi100" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-teal-600 hover:text-slate-950 border border-slate-700 text-teal-200 font-semibold transition">Qi %100 Yap</button>
+            <button type="button" data-cheat="realmUp" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 hover:text-slate-950 border border-slate-700 text-amber-200 font-semibold transition">+1 Aşama Atla</button>
+            <button type="button" data-cheat="fullHeal" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 hover:text-slate-950 border border-slate-700 text-emerald-200 font-semibold transition">Tam Şifa &amp; Arın</button>
+            <button type="button" data-cheat="resetBurn" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-sky-600 hover:text-slate-950 border border-slate-700 text-sky-200 font-semibold transition">Ömür Kaybı Sıfırla</button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider text-purple-400 font-bold">Nitelikler (Sınır Aşımı 15'e Kadar) &amp; Yasalar</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" data-cheat="attrAll1" class="py-2 px-2.5 rounded-xl bg-purple-950/60 hover:bg-purple-600 border border-purple-500/50 text-purple-100 font-semibold transition">+1 Tüm Nitelikler</button>
+            <button type="button" data-cheat="laws15" class="py-2 px-2.5 rounded-xl bg-purple-950/60 hover:bg-purple-600 border border-purple-500/50 text-purple-100 font-semibold transition">+%15 Tüm Yasalar</button>
+            <button type="button" data-cheat="soul10" class="py-2 px-2.5 rounded-xl bg-rose-950/60 hover:bg-rose-600 border border-rose-500/50 text-rose-100 font-semibold transition">+10 Ruh Özü</button>
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <div class="text-[10px] uppercase tracking-wider text-rose-400 font-bold">Hazine, İlişkiler &amp; Karma</div>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+            <button type="button" data-cheat="btPills" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 hover:text-slate-950 border border-slate-700 text-slate-200 font-semibold transition">+3 Atılım Hapı</button>
+            <button type="button" data-cheat="rareElixir" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-amber-600 hover:text-slate-950 border border-slate-700 text-amber-200 font-semibold transition">+1 Sınır Aşan İksir</button>
+            <button type="button" data-cheat="immortalGear" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-rose-600 border border-slate-700 text-rose-200 font-semibold transition">+1 Ölümsüz Ekipman</button>
+            <button type="button" data-cheat="npcAff25" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-teal-600 hover:text-slate-950 border border-slate-700 text-teal-200 font-semibold transition">Tüm NPC İlişkisi +25</button>
+            <button type="button" data-cheat="raceAff25" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-emerald-600 hover:text-slate-950 border border-slate-700 text-emerald-200 font-semibold transition">Tüm Irk İlişkisi +25</button>
+            <button type="button" data-cheat="karmaPlus" class="py-2 px-2.5 rounded-xl bg-slate-900 hover:bg-sky-600 hover:text-slate-950 border border-slate-700 text-sky-200 font-semibold transition">+50 Karma</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SECRET REALM 4-ROOM MINI-DUNGEON MODAL -->
+  <div id="modal-dungeon" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-[#111318] border border-purple-500/60 p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <div id="dungeon-room-badge" class="text-[10px] uppercase tracking-widest text-purple-300 font-bold">Oda 1 / 4 · Kadim Gizli Diyar</div>
+          <h3 id="dungeon-room-title" class="font-xianxia text-base font-bold text-amber-200 mt-0.5">Kadim Tuzak Koridoru</h3>
+        </div>
+        <span id="dungeon-loot-badge" class="text-[11px] px-2.5 py-1 rounded-full bg-amber-950/70 border border-amber-500/40 text-amber-200 font-semibold">Ganimet: 0 Taş</span>
+      </div>
+      <p id="dungeon-room-desc" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div id="dungeon-log" class="p-2.5 rounded-xl bg-[#0a0c12] border border-slate-800 text-[11px] text-teal-200 hidden"></div>
+      <div id="dungeon-choices" class="space-y-2"></div>
+    </div>
+  </div>
+
+  <!-- LIVE AI NOVEL ENGINE (GEMINI API) MODAL -->
+  <div id="modal-ai-story" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-[#111318] border border-purple-500/60 p-5 space-y-4 shadow-2xl max-h-[88vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-xianxia text-base font-bold text-purple-200">✨ Canlı AI Roman Motoru (Gemini API)</h3>
+          <p class="text-[11px] text-slate-400">Kendi Gemini API anahtarını girerek anlık durumuna, ırkına, ilişkilerine ve seçimlerine göre sınırsız derinlikte canlı Xianxia romanı oynayabilirsin.</p>
+        </div>
+        <button id="btn-close-ai-story" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div>
+          <label for="ai-api-key-input" class="block text-[11px] font-semibold text-amber-200 mb-1">Gemini API Anahtarı (Yalnızca kendi tarayıcında saklanır)</label>
+          <input id="ai-api-key-input" type="password" placeholder="AQ.... veya AIzaSy..." class="w-full px-3 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-slate-100 text-xs focus:outline-none focus:border-purple-500" />
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label for="ai-model-select" class="block text-[11px] font-semibold text-slate-300 mb-1">AI Modeli</label>
+            <select id="ai-model-select" class="w-full px-3 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-slate-200 text-xs">
+              <option value="gemini-3.5-flash-lite" selected>Gemini 3.5 Flash-Lite (Önerilen · Hızlı &amp; Stabil)</option>
+              <option value="gemini-3.8-flash">Gemini 3.8 Flash (En Yeni · Yoğun Olabilir)</option>
+              <option value="gemini-3.6-flash">Gemini 3.6 Flash (Stabil · Dengeli)</option>
+              <option value="gemini-2.5-flash-lite">Gemini 2.5 Flash-Lite (Yedek)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ai-length-select" class="block text-[11px] font-semibold text-amber-200 mb-1">Sahne Uzunluğu</label>
+            <select id="ai-length-select" class="w-full px-3 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-slate-200 text-xs">
+              <option value="deep" selected>Derin Roman (4–5 Paragraf · Uzun)</option>
+              <option value="standard">Standart (2–3 Paragraf · Hızlı)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="w-full p-2 rounded-xl bg-[#0c0e13] border border-purple-500/40 flex items-center justify-between cursor-pointer">
+            <span class="font-bold text-purple-200">Canlı AI Modu Aktif</span>
+            <input id="chk-ai-mode-enabled" type="checkbox" class="accent-purple-500 w-4 h-4" />
+          </label>
+        </div>
+        <div class="p-2.5 rounded-xl bg-[#0c0e13] border border-slate-800 space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[11px] font-semibold text-amber-300">📖 Kalıcı Roman Hafızası (Otomatik Bölüm Özeti)</span>
+            <button id="btn-clear-ai-memory" type="button" class="text-[10px] px-2 py-0.5 rounded bg-slate-800 hover:bg-rose-900/70 text-slate-300 transition">Temizle</button>
+          </div>
+          <div id="ai-memory-preview" class="text-[11px] text-slate-400 max-h-24 overflow-y-auto leading-relaxed">Henüz kalıcı hikâye kaydı yok. Canlı AI ile oynadıkça kritik olaylar, yeminler ve düşmanlıklar otomatik işlenir.</div>
+        </div>
+        <div>
+          <label for="ai-premise-input" class="block text-[11px] font-semibold text-teal-200 mb-1">Ana Roman Kurgusu &amp; Tonu (İstediğin gibi düzenle)</label>
+          <textarea id="ai-premise-input" rows="3" class="w-full px-3 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-slate-200 text-xs leading-relaxed">Hiç kimsesi olmayan bir öksüz gencin sıfırdan kendi çabalarıyla güçlenip kendi tarikatını kurması ve göklerin zirvesine yükselmesi. Karanlık, acımasız, derin karakter diyaloglu, entrika dolu bir Xianxia romanı. Yanlış ve kibirli seçimler gerçek ölümle sonuçlanabilir.</textarea>
+        </div>
+        <div id="ai-status-msg" class="text-[11px] text-slate-400"></div>
+        <div class="flex flex-wrap gap-2 pt-1">
+          <button id="btn-save-ai-settings" type="button" class="flex-1 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition">Kaydet &amp; Canlı AI Sahnesi Başlat</button>
+          <button id="btn-test-ai-key" type="button" class="px-3.5 py-2 rounded-xl bg-teal-900/70 hover:bg-teal-800/80 border border-teal-500/40 text-teal-200 font-semibold text-xs transition">Anahtarı Test Et</button>
+          <button id="btn-disable-ai-mode" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">Çevrimdışı Moda Dön</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRESTIGE COSMETICS MODAL -->
+  <div id="modal-cosmetics" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-[#111318] border border-amber-500/60 p-5 space-y-4 shadow-2xl max-h-[86vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div>
+          <h3 class="font-xianxia text-base font-bold text-amber-200">👑 Destansı Prestij Kozmetikleri</h3>
+          <p class="text-[11px] text-slate-400">Kozmetikler parayla satılmaz; yalnızca büyük aşamalar ve destansı başarılarla açılır. Aura, savaş kesiği ve Canlı AI betimlemelerini değiştirir.</p>
+        </div>
+        <button id="btn-close-cosmetics" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-indigo-950/40 border border-indigo-500/40">
+        <span class="text-[11px] text-indigo-200">Kuşandığın cüppe, Qi aurası ve uçan kılıçlarını 360° canlı gör.</span>
+        <button id="btn-cosmetic-open-3d" type="button" class="shrink-0 px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold transition">3D Vitrinde Gör</button>
+      </div>
+      <div id="cosmetics-modal-body" class="space-y-4 text-xs"></div>
+    </div>
+  </div>
+
+  <!-- TOAST CONTAINER -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none"></div>
+
+  <!-- SCREEN 1: CHARACTER CREATION -->
+  <main id="screen-setup" class="flex-1 w-full max-w-5xl mx-auto px-3 sm:px-6 py-6 sm:py-8">
+    <!-- Hero Artwork Banner -->
+    <div class="relative rounded-2xl overflow-hidden border border-slate-800 shadow-2xl mb-6">
+      <img src="assets/images/art_18.jpg" alt="Karanlık Dao Xianxia Manzarası" class="w-full h-48 sm:h-64 object-cover object-center opacity-80" />
+      <div class="absolute inset-0 bg-gradient-to-t from-[#0a0b0e] via-[#0a0b0e]/55 to-transparent"></div>
+      <div class="absolute bottom-0 inset-x-0 p-5 sm:p-7 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center gap-1.5 text-[11px] uppercase tracking-widest text-amber-400 font-semibold mb-1.5">
+            <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Gökler Acımasızdır · Ölümsüzlük Bedel İster
+          </span>
+          <h2 class="font-xianxia text-2xl sm:text-3xl font-bold text-slate-100 leading-tight">Kaderini Şekillendir</h2>
+          <p class="text-xs sm:text-sm text-slate-300/90 mt-1 max-w-2xl">
+            Her kararın bir bedeli, her hapın bir zehri, sağ bırakılan her düşmanın bir hafızası vardır.
+          </p>
+        </div>
+        <div class="flex flex-wrap gap-2 shrink-0">
+          <button id="btn-load-save" type="button" class="hidden inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-950/90 border border-teal-500/50 text-teal-200 text-xs font-medium hover:bg-teal-900 transition">
+            <i data-lucide="folder-open" class="w-4 h-4"></i>
+            Kayıtlı Hayata Dön
+          </button>
+          <button id="btn-randomize" type="button" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900/90 border border-amber-500/40 text-amber-200 text-xs font-medium hover:bg-slate-800 transition">
+            <i data-lucide="dices" class="w-4 h-4"></i>
+            Rastgele Oluştur
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Setup Form Grid -->
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+      <div class="lg:col-span-8 space-y-5">
+        <!-- 1. Name & Origin -->
+        <section class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5">
+          <h3 class="font-xianxia text-sm font-bold text-amber-300 uppercase tracking-wider mb-4 flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs flex items-center justify-center">1</span>
+            Karakter Adı ve Başlangıç Kökeni
+          </h3>
+          <div class="mb-4 space-y-3.5">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+              <div class="sm:col-span-5">
+                <label for="input-name" class="block text-xs text-slate-400 mb-1">Karakter Adı</label>
+                <input id="input-name" type="text" maxlength="32" value="Lin Feng" placeholder="Örn: Lin Feng, Mo Han" class="w-full px-3 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700/80 text-slate-100 text-sm focus:outline-none focus:border-amber-500/70" />
+              </div>
+              <div class="sm:col-span-4">
+                <label for="input-epithet" class="block text-xs text-slate-400 mb-1">Lakap / Unvan</label>
+                <input id="input-epithet" type="text" maxlength="32" value="Sessiz Kılıç" placeholder="Örn: Kül Yürüyen" class="w-full px-3 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700/80 text-slate-100 text-sm focus:outline-none focus:border-amber-500/70" />
+              </div>
+              <div class="sm:col-span-3">
+                <label for="input-age" class="block text-xs text-slate-400 mb-1">Başlangıç Yaşı</label>
+                <select id="input-age" class="w-full px-3 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700/80 text-slate-100 text-sm focus:outline-none focus:border-amber-500/70">
+                  <option value="14">14 (Genç Dahi)</option>
+                  <option value="16" selected>16 (Standart)</option>
+                  <option value="19">19 (Olgun)</option>
+                  <option value="23">23 (Tecrübeli)</option>
+                </select>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-4">
+                <span class="block text-xs text-slate-400 mb-1.5">Cinsiyet Seçimi</span>
+                <div id="gender-grid" class="grid grid-cols-2 gap-2"></div>
+              </div>
+              <div class="sm:col-span-8">
+                <span class="block text-xs text-slate-400 mb-1.5">Karakter Irkı (Soy &amp; Başlangıç Bonusu)</span>
+                <div id="player-race-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5"></div>
+              </div>
+            </div>
+            <div>
+              <span id="avatar-picker-label" class="block text-xs text-slate-400 mb-1.5">Irk &amp; Cinsiyete Uygun Karakter Portresi Seç</span>
+              <div id="avatar-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+          </div>
+          <div id="origin-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </section>
+
+        <!-- 1B. Comprehensive Backstory, Turning Point, Dao Oath & Traits -->
+        <section class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-xianxia text-sm font-bold text-rose-300 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs flex items-center justify-center">✦</span>
+              Detaylı Arka Plan, Dönüm Noktası &amp; Kader Özellikleri
+            </h3>
+            <button id="btn-gen-lore" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-900 border border-amber-500/40 text-amber-200 hover:bg-slate-800 transition">Hikaye Öner</button>
+          </div>
+
+          <div>
+            <span class="block text-xs font-semibold text-slate-300 mb-2">Geçmişteki Dönüm Noktası (Başlangıç Etkisi)</span>
+            <div id="turning-point-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div>
+            <span class="block text-xs font-semibold text-slate-300 mb-2">Büyük Yemin / Hayat Amacı</span>
+            <div id="oath-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-xs font-semibold text-slate-300">Kader Özellikleri (En fazla 2 Avantaj seç)</span>
+              <span id="traits-count-badge" class="text-[11px] text-amber-300">1 / 2 Seçili</span>
+            </div>
+            <div id="traits-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2"></div>
+          </div>
+
+          <div>
+            <label for="input-backstory" class="block text-xs font-semibold text-slate-300 mb-1.5">Özel Arka Plan Hikayen (İsteğe Bağlı — Günlüğe ve Duruma İşlenir)</label>
+            <textarea id="input-backstory" rows="3" maxlength="360" placeholder="Karakterinin geçmişini, ailesini, yaşadığı ihaneti veya gizli sırrını yaz..." class="w-full px-3.5 py-2.5 rounded-xl bg-[#0a0b0e] border border-slate-700/80 text-slate-200 text-xs leading-relaxed focus:outline-none focus:border-amber-500/70"></textarea>
+          </div>
+        </section>
+
+        <!-- 2. Spiritual Root Destiny & Specific Root Picker -->
+        <section class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+          <h3 class="font-xianxia text-sm font-bold text-teal-300 uppercase tracking-wider flex items-center gap-2">
+            <span class="w-5 h-5 rounded-full bg-teal-500/15 border border-teal-500/40 text-teal-300 text-xs flex items-center justify-center">2</span>
+            Ruh Kökü Kaderi &amp; Doğrudan Kök Seçimi
+          </h3>
+          <div id="root-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          <div class="pt-3 border-t border-slate-800/80">
+            <div class="flex items-center justify-between gap-2 mb-2.5">
+              <span class="text-xs font-semibold text-teal-200">Bu Kategoriden Kök Seç (veya Rastgele Bırak):</span>
+              <span id="specific-root-hint" class="text-[11px] text-slate-400"></span>
+            </div>
+            <div id="specific-root-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+        </section>
+
+        <!-- 2B. Innate Attributes (1-5 Scale) -->
+        <section class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h3 class="font-xianxia text-sm font-bold text-amber-300 uppercase tracking-wider flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-amber-500/15 border border-amber-500/40 text-amber-300 text-xs flex items-center justify-center">★</span>
+              Doğuştan Nitelikler (1 – 5 Ölçeği)
+            </h3>
+            <div class="flex items-center gap-2">
+              <span id="attr-total-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-900 border border-amber-500/40 text-amber-200">Toplam: 18 / 30</span>
+              <button id="btn-rand-attrs" type="button" class="text-[11px] px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 hover:text-amber-300 hover:border-amber-500/50 transition">Nitelikleri Rastgelele</button>
+            </div>
+          </div>
+          <p class="text-[11px] text-slate-400">Her niteliği 1 (Zayıf) ile 5 (Efsanevi) arasında dilediğin gibi ayarlayabilirsin; oyun içi tüm hesaplamaları doğrudan etkiler.</p>
+          <div id="attributes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </section>
+
+        <!-- 3. Philosophy & 4. Starting Location -->
+        <section class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-5">
+          <div>
+            <h3 class="font-xianxia text-sm font-bold text-purple-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-purple-500/15 border border-purple-500/40 text-purple-300 text-xs flex items-center justify-center">3</span>
+              Temel Felsefe (Dao Yolu)
+            </h3>
+            <div id="philosophy-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800/80">
+            <h3 class="font-xianxia text-sm font-bold text-rose-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <span class="w-5 h-5 rounded-full bg-rose-500/15 border border-rose-500/40 text-rose-300 text-xs flex items-center justify-center">4</span>
+              Başlangıç Mekanı
+            </h3>
+            <div id="location-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-800/80">
+            <h3 class="font-xianxia text-xs font-bold text-slate-300 uppercase tracking-wider mb-3 flex items-center gap-2">
+              <i data-lucide="hammer" class="w-3.5 h-3.5 text-amber-400"></i>
+              Yan Meslek Eğilimi (İsteğe Bağlı Uzmanlık)
+            </h3>
+            <div id="profession-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Setup Summary Sidebar -->
+      <aside class="lg:col-span-4">
+        <div class="sticky top-20 rounded-2xl bg-[#111318] border border-amber-500/30 p-5 gold-glow">
+          <h3 class="font-xianxia text-sm font-bold text-amber-200 uppercase tracking-wider mb-3 flex items-center gap-2">
+            <i data-lucide="scroll" class="w-4 h-4 text-amber-400"></i>
+            Kader Özeti
+          </h3>
+          <div id="setup-preview" class="space-y-2.5 text-xs text-slate-300 mb-5"></div>
+
+          <div class="rounded-xl bg-rose-950/30 border border-rose-900/50 p-3 mb-5 text-[11px] text-rose-200/90 leading-relaxed">
+            <strong class="text-rose-300">Uyarı:</strong> Bu evrende aşama farkı affetmez. Üst aşama bir rakibe kafa tutmak ölümcüldür. Ömrün sınırlıdır; hap zehri, yaralar ve İç İblisler kalıcı iz bırakır.
+          </div>
+
+          <div id="ancestor-legacy-banner" class="hidden p-3 mb-3 rounded-xl bg-amber-950/40 border border-amber-500/60 text-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-bold text-amber-200">✦ Kadim Ata Mirası Mevcut (New Game+)</span>
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-teal-200 cursor-pointer">
+                <input id="chk-inherit-ancestor" type="checkbox" checked class="accent-amber-500" /> Mirası Devral
+              </label>
+            </div>
+            <div id="ancestor-legacy-desc" class="text-[11px] text-slate-300"></div>
+          </div>
+          <button id="btn-start-game" type="button" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 text-slate-950 font-bold text-sm tracking-wide shadow-lg transition flex items-center justify-center gap-2">
+            <i data-lucide="swords" class="w-4 h-4"></i>
+            Ruhsal Yolculuğa Başla (1. Sahne)
+          </button>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- SCREEN 2: MAIN GAMEPLAY -->
+  <main id="screen-game" class="hidden flex-1 w-full max-w-7xl mx-auto px-3 sm:px-5 py-4 sm:py-6">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+
+      <!-- LEFT / CENTER: NARRATIVE, ACTIONS & TABS -->
+      <div class="lg:col-span-8 space-y-4">
+
+        <!-- Symbolized Icon Dock Navigation -->
+        <nav aria-label="Oyun Sekmeleri" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 bg-[#0e1016] p-1.5 rounded-2xl border border-slate-800/90">
+          <button data-tab="scene" type="button" title="Sahne & Karar" class="game-tab-btn py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="compass" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold leading-none">Sahne</span>
+          </button>
+          <button data-tab="cultivate" type="button" title="İnziva, Atılım & Teknikler" class="game-tab-btn py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="sparkles" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold leading-none">İnziva</span>
+          </button>
+          <button data-tab="craft" type="button" title="Meslek, Çanta & Açık Artırma" class="game-tab-btn py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="flask-conical" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold leading-none">Atölye</span>
+          </button>
+          <button data-tab="sect" type="button" title="Tarikat, Malikâne & Gizli Diyar" class="game-tab-btn py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="landmark" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold leading-none">Tarikat</span>
+          </button>
+          <button data-tab="assets" type="button" title="Cep Dünyası, Klon, Canavar & Hazine" class="game-tab-btn py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="gem" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold leading-none">Hazine</span>
+          </button>
+          <button data-tab="dao" type="button" title="Meridyen, Soy, Yasalar & Karma" class="game-tab-btn py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="orbit" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold leading-none">Yasalar</span>
+          </button>
+          <button data-tab="travel" type="button" title="Diyarlar & Dünya Haritası" class="game-tab-btn py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="globe" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold leading-none">Dünya</span>
+          </button>
+          <button data-tab="relations" type="button" title="NPC İlişkileri & Diyaloglar" class="game-tab-btn py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="users" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold leading-none">İlişkiler</span>
+          </button>
+          <button data-tab="races" type="button" title="Kadim Irklar, Klan Diplomasisi & İşgal" class="game-tab-btn py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="crown" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold leading-none">Irklar</span>
+          </button>
+          <button data-tab="chronicle" type="button" title="Kader Günlüğü" class="game-tab-btn py-2 px-1 rounded-xl border transition flex flex-col items-center justify-center gap-1">
+            <i data-lucide="book-open" class="w-4 h-4"></i>
+            <span class="text-[10px] font-semibold leading-none">Günlük</span>
+          </button>
+        </nav>
+
+        <!-- TAB 1: SCENE & DECISIONS -->
+        <div id="tab-scene" class="space-y-4">
+          <!-- Live World News & Bounty Bar -->
+          <div id="world-event-bar" class="rounded-xl bg-[#12141d] border border-slate-800/90 px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <span class="px-2 py-0.5 rounded bg-amber-950/80 border border-amber-600/50 text-amber-300 text-[10px] font-bold uppercase shrink-0">Dünya Haberi</span>
+              <span id="world-event-text" class="text-slate-300 truncate">Diyarlarda fırtına öncesi sessizlik hakim.</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span id="bounty-badge" class="hidden px-2 py-0.5 rounded bg-rose-950/80 border border-rose-600/60 text-rose-200 text-[10px] font-bold">Ödül: 0 Taş</span>
+              <button id="btn-divination" type="button" class="px-2.5 py-1 rounded-lg bg-purple-950/70 hover:bg-purple-800/80 border border-purple-600/60 text-purple-200 text-[11px] font-semibold inline-flex items-center gap-1 transition">
+                <i data-lucide="eye" class="w-3 h-3"></i> Kehanet
+              </button>
+              <button id="btn-start-duel" type="button" class="px-2.5 py-1 rounded-lg bg-rose-950/70 hover:bg-rose-800/80 border border-rose-600/60 text-rose-200 text-[11px] font-semibold inline-flex items-center gap-1 transition">
+                <i data-lucide="swords" class="w-3 h-3"></i> Taktiksel Düello / Av
+              </button>
+            </div>
+          </div>
+          <!-- DAO COMPASS (Smart Contextual Guide) -->
+          <div id="dao-compass-bar" class="rounded-xl bg-[#0e121c] border border-teal-500/35 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs"></div>
+
+          <!-- Master's Whisper Smart Advisor (Hidden to keep Story View Clean) -->
+          <div id="master-whisper-bar" class="hidden rounded-xl bg-teal-950/25 border border-teal-800/50 px-3.5 py-2 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+              <i data-lucide="lightbulb" class="w-3.5 h-3.5 text-amber-400 shrink-0"></i>
+              <span id="master-whisper-text" class="text-teal-100/90 text-[11px] sm:text-xs">Kadim Usta Fısıltısı: İlk adımlarda İnziva ile Qi biriktirip atılım yap.</span>
+            </div>
+            <button id="btn-whisper-action" type="button" class="px-2.5 py-1 rounded-lg bg-teal-900/70 hover:bg-teal-600 hover:text-slate-950 text-teal-100 text-[11px] font-semibold shrink-0 transition">Git</button>
+          </div>
+
+          <!-- Timeskip Interlude Banner -->
+          <div id="timeskip-box" class="hidden rounded-2xl bg-gradient-to-r from-purple-950/60 via-[#151226] to-amber-950/40 border border-purple-500/50 p-4 sm:p-5 fade-in">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-xs font-xianxia font-bold uppercase tracking-widest text-purple-300 flex items-center gap-1.5">
+                <i data-lucide="hourglass" class="w-4 h-4 text-amber-400"></i>
+                <span id="timeskip-title">ZAMAN ATLAMASI</span>
+              </span>
+              <span id="timeskip-duration" class="text-[11px] px-2.5 py-0.5 rounded-full bg-purple-950 border border-purple-500/50 text-amber-200 font-semibold"></span>
+            </div>
+            <p id="timeskip-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            <div id="timeskip-deltas" class="flex flex-wrap gap-1.5 mt-2.5"></div>
+          </div>
+
+          <!-- Previous Action Outcome Banner -->
+          <div id="last-outcome-box" class="hidden rounded-2xl bg-[#131722] border border-amber-500/30 p-4 fade-in">
+            <div class="flex items-center justify-between gap-2 mb-1.5">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400 flex items-center gap-1.5">
+                <i data-lucide="zap" class="w-3.5 h-3.5"></i> Önceki Eylemin Sonucu
+              </span>
+              <span id="last-outcome-time" class="text-[11px] text-slate-400"></span>
+            </div>
+            <p id="last-outcome-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            <div id="last-outcome-deltas" class="flex flex-wrap gap-1.5 mt-2.5"></div>
+          </div>
+
+          <!-- Focused Main Story Flow & Collapsible Side Stories Drawer -->
+          <div class="rounded-2xl bg-[#111318] border border-amber-500/30 p-3 sm:p-3.5 space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/50 text-amber-200 text-[10px] font-bold uppercase shrink-0">Ana Hikâye</span>
+                  <span id="saga-progress-label" class="text-xs font-xianxia font-bold text-slate-100 truncate">Kırık Göklerin Mührü — Kitap I</span>
+                </div>
+                <div id="saga-objective-line" class="text-[10px] text-teal-300/90 mt-0.5">Sonraki Bölüm Eşiği: Qi Yoğunlaştırma 1. Katman</div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button id="btn-toggle-side-drawer" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-purple-900/60 border border-purple-500/50 text-purple-200 font-semibold text-[11px] transition">Yan Hikâyeler (7)</button>
+                <button id="btn-trigger-dynamic-scene" type="button" class="px-2.5 py-1 rounded-lg bg-teal-950/80 hover:bg-teal-600 hover:text-slate-950 border border-teal-600/60 text-teal-200 font-semibold text-[11px] transition">✦ Dünya Olayı</button>
+                <button id="btn-return-main-story" type="button" class="hidden px-2.5 py-1 rounded-lg bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-[11px] transition">Ana Hikayeye Dön</button>
+              </div>
+            </div>
+            <div id="side-stories-bar" class="hidden flex items-center gap-1.5 overflow-x-auto pt-1.5 border-t border-slate-800/80 pb-0.5"></div>
+          </div>
+
+          <!-- Current Scene Narrative Card -->
+          <article class="rounded-2xl bg-[#111318] border border-slate-800/90 overflow-hidden shadow-xl">
+            <div class="relative h-32 sm:h-44 overflow-hidden border-b border-slate-800/80">
+              <img id="scene-banner-img" src="assets/images/art_18.jpg" alt="Ortam" class="w-full h-full object-cover object-center opacity-70 transition-all duration-500" />
+              <div class="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/45 to-transparent"></div>
+              <div class="absolute bottom-3 left-4 right-4 flex flex-wrap items-end justify-between gap-2">
+                <div>
+                  <span id="scene-badge" class="text-[10px] font-bold uppercase tracking-widest text-teal-300">SAHNE 1</span>
+                  <h2 id="scene-title" class="font-xianxia text-lg sm:text-xl font-bold text-slate-100 leading-snug">...</h2>
+                </div>
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span id="scene-qi-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-teal-950/80 border border-teal-700/60 text-teal-200">Qi: Orta</span>
+                  <span id="scene-threat-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-rose-950/80 border border-rose-700/60 text-rose-200">Tehlike: Orta</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-6 space-y-4">
+              <div id="scene-body" class="text-sm sm:text-[15px] text-slate-200 leading-relaxed space-y-3"></div>
+
+              <!-- Visual Direct In-Scene Character Dialogue Strip -->
+              <div id="scene-dialogue-box" class="hidden rounded-2xl bg-gradient-to-r from-[#131724] via-[#151221] to-[#11141d] border border-amber-500/40 p-3.5 shadow-lg"></div>
+
+              <div id="scene-qi-atmosphere" class="rounded-xl bg-[#0c0e13] border border-slate-800/90 p-3 text-xs text-slate-300 flex items-start gap-2.5">
+                <i data-lucide="wind" class="w-4 h-4 text-teal-400 shrink-0 mt-0.5"></i>
+                <span id="scene-qi-text"></span>
+              </div>
+            </div>
+          </article>
+
+          <!-- 4 Tactical & Moral Choices + 5th Free Action -->
+          <section class="rounded-2xl bg-[#111318] border border-slate-800/90 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="font-xianxia text-xs sm:text-sm font-bold text-amber-200 uppercase tracking-wider flex items-center gap-2">
+                <i data-lucide="git-branch" class="w-4 h-4 text-amber-400"></i>
+                Karar Anı — Eylemini Seç
+              </h3>
+              <span class="text-[11px] text-slate-400">Her seçim ömür, itibar veya İç İblis bedeli doğurur</span>
+            </div>
+
+            <div id="scene-quick-bt-bar" class="hidden"></div>
+            <div id="scene-special-cards" class="space-y-2.5"></div>
+            <div id="choices-container" class="space-y-2.5"></div>
+
+            <!-- 5th Option: Free Action -->
+            <div class="pt-3 mt-2 border-t border-slate-800/80">
+              <label for="free-action-input" class="block text-xs font-semibold text-teal-300 mb-1.5 flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-teal-950 border border-teal-700/60 text-[10px]">5</span>
+                Serbest Eylem — Kendi Taktiksel Hamleni Yaz
+              </label>
+              <div class="flex flex-col sm:flex-row gap-2">
+                <input id="free-action-input" type="text" maxlength="200" placeholder="Örn: Zehirli sis tılsımını fırlatıp geriye çekil, ya da sessizce Qi akışını gözlemle..." class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#0a0b0e] border border-slate-700/80 text-slate-100 text-xs sm:text-sm focus:outline-none focus:border-teal-500/70" />
+                <button id="btn-free-action" type="button" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs sm:text-sm transition shrink-0 flex items-center justify-center gap-1.5">
+                  <i data-lucide="send" class="w-3.5 h-3.5"></i>
+                  Uygula
+                </button>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-1.5">İpucu: Motor; tuzak/formasyon, zehir, kaçış, gözlem/aydınlanma, pazarlık, yaşam özü yakma veya doğrudan saldırı niyetini mevcut aşaman ve envanterinle hesaplar. Canlı AI açıkken yazdığın hamle doğrudan romana işlenir.</p>
+            </div>
+          </section>
+
+          <!-- STORY-DRIVEN QUESTS PANEL -->
+          <section id="story-quests-card" class="rounded-2xl bg-[#111318] border border-amber-500/30 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <h3 class="font-xianxia text-sm font-bold text-amber-200 flex items-center gap-2">
+                <i data-lucide="scroll-text" class="w-4 h-4 text-amber-400"></i>
+                Hikâye Görevleri &amp; Kader İzleri
+              </h3>
+              <span id="story-quests-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-200 font-semibold">0 Aktif</span>
+            </div>
+            <div id="story-quests-list" class="space-y-2 text-xs"></div>
+          </section>
+        </div>
+
+        <!-- TAB 2: SECLUSION & BREAKTHROUGH -->
+        <div id="tab-cultivate" class="hidden space-y-4">
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-teal-200">İnziva (Seclusion) &amp; Qi Emilimi</h3>
+                <p class="text-xs text-slate-400 mt-0.5">İnziva ömürden yer; hızın Ruh Kökün, mekanın Qi yoğunluğu ve Hap Zehri oranına bağlıdır.</p>
+              </div>
+              <span id="cult-rate-badge" class="text-xs px-3 py-1 rounded-full bg-teal-950/70 border border-teal-700/50 text-teal-200"></span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <button data-seclude="3" type="button" class="seclude-btn p-4 rounded-xl bg-[#161922] border border-slate-700/80 hover:border-teal-500/60 text-left transition">
+                <div class="text-sm font-bold text-slate-100">Kısa İnziva (3 Ay)</div>
+                <div class="text-xs text-slate-400 mt-1">Düşük risk, hızlı Qi toplama ve meridyen yatıştırma.</div>
+                <div class="text-[11px] text-amber-300 mt-2">Maliyet: 0.25 Yıl Ömür</div>
+              </button>
+              <button data-seclude="12" type="button" class="seclude-btn p-4 rounded-xl bg-[#161922] border border-slate-700/80 hover:border-teal-500/60 text-left transition">
+                <div class="text-sm font-bold text-slate-100">Yıllık İnziva (1 Yıl)</div>
+                <div class="text-xs text-slate-400 mt-1">Derin meditasyon, teknik kavrayışı ve yüksek Qi birikimi.</div>
+                <div class="text-[11px] text-amber-300 mt-2">Maliyet: 1 Yıl Ömür</div>
+              </button>
+              <button data-seclude="36" type="button" class="seclude-btn p-4 rounded-xl bg-[#161922] border border-slate-700/80 hover:border-purple-500/60 text-left transition">
+                <div class="text-sm font-bold text-slate-100">Kapalı Kapı İnzivası (3 Yıl)</div>
+                <div class="text-xs text-slate-400 mt-1">Büyük ilerleme ve aydınlanma şansı, ancak dış olaylara kör kalırsın.</div>
+                <div class="text-[11px] text-rose-300 mt-2">Maliyet: 3 Yıl Ömür</div>
+              </button>
+            </div>
+
+            <!-- Smart Seclusion Macros (Auto-Seclude to 100% Qi & Full Purge) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-2 border-t border-slate-800/80">
+              <button id="btn-macro-full-qi" type="button" class="p-3 rounded-xl bg-teal-950/40 hover:bg-teal-900/60 border border-teal-600/50 text-left transition flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-teal-200">⚡ Dar Boğaza (%100 Qi) Kadar İnziva</div>
+                  <div class="text-[11px] text-slate-400">Gereken ay kadar otomatik inzivaya çekilir.</div>
+                </div>
+                <i data-lucide="fast-forward" class="w-4 h-4 text-teal-300 shrink-0"></i>
+              </button>
+              <button id="btn-macro-full-detox" type="button" class="p-3 rounded-xl bg-emerald-950/35 hover:bg-emerald-900/50 border border-emerald-600/50 text-left transition flex items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-emerald-200">💧 Meridyenleri Tam Arındır (%0 Zehir)</div>
+                  <div class="text-[11px] text-slate-400">Tüm Hap Zehrini tek seferde temizler.</div>
+                </div>
+                <i data-lucide="shield-check" class="w-4 h-4 text-emerald-300 shrink-0"></i>
+              </button>
+            </div>
+
+            <!-- Detox / Meditation to calm Heart Demons -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-800/80">
+              <button id="btn-purge-poison" type="button" class="p-3.5 rounded-xl bg-[#141821] border border-slate-700/80 hover:border-emerald-500/50 text-left transition flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-bold text-emerald-300">Meridyen Arındırma (6 Ay)</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">Hap Zehrini azaltır ve tıkanıklığı açar.</div>
+                </div>
+                <i data-lucide="droplets" class="w-5 h-5 text-emerald-400 shrink-0"></i>
+              </button>
+              <button id="btn-calm-heart" type="button" class="p-3.5 rounded-xl bg-[#141821] border border-slate-700/80 hover:border-purple-500/50 text-left transition flex items-center justify-between gap-3">
+                <div>
+                  <div class="text-xs font-bold text-purple-300">Zihin Sükuneti &amp; Dao Tefekkürü (6 Ay)</div>
+                  <div class="text-[11px] text-slate-400 mt-0.5">İç İblis birikimini bastırır, kavrayış kazandırır.</div>
+                </div>
+                <i data-lucide="brain" class="w-5 h-5 text-purple-400 shrink-0"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Breakthrough Chamber -->
+          <div class="rounded-2xl bg-[#111318] border border-amber-500/35 p-5 space-y-4 gold-glow">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-amber-200 flex items-center gap-2">
+                  <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+                  Dar Boğaz &amp; Aşama Atılımı (Breakthrough)
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Başarısız atılım Qi Ters Tepmesine, meridyen yırtılmasına veya kalıcı temel çatlağına yol açar.</p>
+              </div>
+              <span id="bt-chance-badge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-950/80 border border-amber-600/50 text-amber-200">Şans: --%</span>
+            </div>
+
+            <div id="bt-factors" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs"></div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-2">
+              <label class="inline-flex items-center gap-2 text-xs text-slate-300 cursor-pointer select-none">
+                <input id="chk-use-bt-pill" type="checkbox" class="rounded border-slate-600 bg-slate-900 text-amber-500 focus:ring-amber-500" />
+                <span>Atılım Hapı Kullan (<span id="bt-pill-count">0</span> adet) — +%22 Şans, +12% Hap Zehri</span>
+              </label>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5">
+              <button id="btn-attempt-breakthrough" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-amber-500 hover:from-amber-500 hover:to-amber-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-bold text-xs sm:text-sm transition flex items-center gap-2">
+                <i data-lucide="arrow-up-circle" class="w-4 h-4"></i>
+                Atılıma Zorla
+              </button>
+              <button id="btn-burn-lifespan-bt" type="button" class="px-4 py-2.5 rounded-xl bg-rose-950/70 hover:bg-rose-900/80 disabled:opacity-40 disabled:cursor-not-allowed border border-rose-600/60 text-rose-200 font-semibold text-xs transition flex items-center gap-1.5">
+                <i data-lucide="skull" class="w-3.5 h-3.5"></i>
+                Yaşam Özü Yak (-6 Yıl Ömür, +%18 Şans)
+              </button>
+            </div>
+          </div>
+
+          <!-- Techniques Development & Learning Panel -->
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-teal-200 flex items-center gap-2">
+                  <i data-lucide="swords" class="w-4 h-4 text-teal-400"></i>
+                  Teknik Geliştirme &amp; Yeni Sanatlar Öğrenme
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Mevcut tekniklerini çalışarak Dao Niyetine ulaştır veya yeni kadim sanatlar öğren.</p>
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-amber-200 mb-2">Bildiğin Teknikler (Çalış &amp; Geliştir)</div>
+              <div id="known-techniques-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+            <div class="pt-3 border-t border-slate-800/80">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
+                <div class="text-xs font-semibold text-teal-200">Öğrenilebilir Kadim Teknikler</div>
+                <div id="tech-filter-bar" class="flex flex-wrap gap-1">
+                  <button type="button" data-tfilter="all" class="tfilter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold border bg-amber-500/20 border-amber-500/60 text-amber-200">Tümü</button>
+                  <button type="button" data-tfilter="Saldırı" class="tfilter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold border bg-slate-900 border-slate-700 text-slate-300">Saldırı</button>
+                  <button type="button" data-tfilter="Savunma" class="tfilter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold border bg-slate-900 border-slate-700 text-slate-300">Savunma</button>
+                  <button type="button" data-tfilter="Gelişim" class="tfilter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold border bg-slate-900 border-slate-700 text-slate-300">Gelişim</button>
+                  <button type="button" data-tfilter="Yasaklı" class="tfilter-btn px-2 py-0.5 rounded-lg text-[10px] font-semibold border bg-slate-900 border-slate-700 text-slate-300">Yasaklı</button>
+                </div>
+              </div>
+              <div id="learn-techniques-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+            <!-- Dao Synthesis: Create Custom Technique -->
+            <div class="pt-4 border-t border-slate-800/80 space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-bold text-purple-300 flex items-center gap-1.5">
+                  <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Dao Sentezi — Kendi Özgün Tekniğini Yarat
+                </span>
+                <span class="text-[11px] text-slate-400">En az Küçük Başarı olan 2 tekniği birleştir (25 Alt Taş)</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                <select id="synth-tech-a" class="px-2.5 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-xs text-slate-200"></select>
+                <select id="synth-tech-b" class="px-2.5 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-xs text-slate-200"></select>
+                <input id="synth-tech-name" type="text" maxlength="36" placeholder="Yeni Teknik Adı (Örn: Gölge Kan Kılıcı)" class="px-2.5 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-xs text-slate-100" />
+              </div>
+              <button id="btn-synth-tech" type="button" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition inline-flex items-center gap-1.5">
+                <i data-lucide="wand-2" class="w-3.5 h-3.5"></i> İki Tekniği Sentezle
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: INVENTORY, PILLS & SIDE PROFESSION -->
+        <div id="tab-craft" class="hidden space-y-4">
+          <!-- Spirit Stone Earning Methods & Contracts -->
+          <div class="rounded-2xl bg-[#111318] border border-emerald-500/35 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-emerald-200">Ruh Taşı Kazanma &amp; Lonca Kontratları</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Aşamana, meslek seviyene, Karizma ve Şans niteliklerine göre ölçeklenen gelir yolları.</p>
+              </div>
+              <span class="text-[11px] px-2.5 py-1 rounded-full bg-emerald-950/60 border border-emerald-600/40 text-emerald-200">Ekonomi &amp; Gelir</span>
+            </div>
+            <div id="income-methods-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h3 class="font-xianxia text-base font-bold text-amber-200">Envanter &amp; Tüketilebilir Eşyalar</h3>
+              <div class="flex flex-wrap items-center gap-2">
+                <div id="wealth-badges" class="flex flex-wrap gap-1.5 text-xs"></div>
+                <button id="btn-open-auction" type="button" class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs inline-flex items-center gap-1.5 transition">
+                  <i data-lucide="gavel" class="w-3.5 h-3.5"></i> Büyük Açık Artırma
+                </button>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-slate-800/80 text-[11px]">
+              <div id="inv-filter-bar" class="flex flex-wrap gap-1">
+                <button type="button" data-ifilter="all" class="ifilter-btn px-2.5 py-1 rounded-lg font-semibold border bg-amber-500/20 border-amber-500/60 text-amber-200">Tümü</button>
+                <button type="button" data-ifilter="Hap" class="ifilter-btn px-2.5 py-1 rounded-lg font-semibold border bg-slate-900 border-slate-700 text-slate-300">Haplar</button>
+                <button type="button" data-ifilter="Savaş" class="ifilter-btn px-2.5 py-1 rounded-lg font-semibold border bg-slate-900 border-slate-700 text-slate-300">Tılsım/Savaş</button>
+                <button type="button" data-ifilter="Malzeme" class="ifilter-btn px-2.5 py-1 rounded-lg font-semibold border bg-slate-900 border-slate-700 text-slate-300">Malzeme</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button id="btn-ex-low-mid" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-teal-900/70 border border-teal-700/50 text-teal-200 font-semibold transition">100 Alt → 1 Orta</button>
+                <button id="btn-ex-mid-low" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-amber-900/70 border border-amber-700/50 text-amber-200 font-semibold transition">1 Orta → 100 Alt</button>
+                <button id="btn-ex-mid-high" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-purple-900/70 border border-purple-700/50 text-purple-200 font-semibold transition">100 Orta → 1 Üst</button>
+                <button id="btn-ex-high-mid" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-purple-900/70 border border-purple-700/50 text-purple-200 font-semibold transition">1 Üst → 100 Orta</button>
+              </div>
+            </div>
+            <div id="inventory-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <!-- Tiered Weapons, Armor & Treasures + Dynamic Bazaar Shop -->
+          <div class="rounded-2xl bg-[#111318] border border-amber-500/35 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-amber-200">Kuşanılan Ekipman &amp; Hazine Sandığı (Seviyeli)</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Silah, Zırh ve Hazine kuşandığında doğrudan savaş gücü, Qi ve savunma verir; ruh taşıyla yükseltilebilir.</p>
+              </div>
+              <span id="equip-power-badge" class="text-xs px-2.5 py-1 rounded-full bg-amber-950/70 border border-amber-600/50 text-amber-200">+0 Ekipman Gücü</span>
+            </div>
+            <div id="equip-set-bonus-bar" class="p-2.5 rounded-xl bg-[#0c0e13] border border-purple-500/35 text-[11px] text-purple-200"></div>
+            <div id="equipped-slots-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5"></div>
+            <div id="equip-bag-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+            <!-- Custom Artifact Forging Workshop -->
+            <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <span class="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+                  <i data-lucide="hammer" class="w-3.5 h-3.5 text-amber-400"></i> Özel Ruhani Eser Dövme Atölyesi
+                </span>
+                <span class="text-[10px] text-teal-300">Kendi adını, temasını &amp; set uyumunu seç · +45 Dövme XP</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                <input id="forge-name-input" type="text" maxlength="32" placeholder="Eser Adı (Boş bırakılırsa otomatik)" class="px-2.5 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-slate-100 placeholder-slate-500 text-xs" />
+                <select id="forge-slot-select" class="px-2.5 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-slate-200 text-xs">
+                  <option value="weapon">Silah (Yüksek Saldırı)</option>
+                  <option value="armor">Zırh / Cüppe (Hasar Azaltımı)</option>
+                  <option value="treasure">Ruhani Hazine (Güç + Qi Hızı)</option>
+                </select>
+                <select id="forge-theme-select" class="px-2.5 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-slate-200 text-xs">
+                  <option value="Altın Ejder">Tema: Altın Ejder (Ejderha Seti Uyumlu)</option>
+                  <option value="Kızıl Anka">Tema: Kızıl Anka (Kızıl Set Uyumlu)</option>
+                  <option value="Kara Yıldırım">Tema: Kara Yıldırım (Kara Set Uyumlu)</option>
+                  <option value="Yeşim Gök">Tema: Yeşim Gök (Yeşim Set Uyumlu)</option>
+                </select>
+                <select id="forge-catalyst-select" class="px-2.5 py-2 rounded-xl bg-[#0a0b0e] border border-slate-700 text-slate-200 text-xs">
+                  <option value="none">Katalizör Yok (55 Alt Taş)</option>
+                  <option value="core">+1 Canavar Çekirdeği (Kademe +1 · 55 Taş)</option>
+                  <option value="essence">+1 Ruh Özü (Kademe +1 &amp; Ruh İşlemeli · 55 Taş)</option>
+                </select>
+              </div>
+              <button id="btn-forge-custom-artifact" type="button" class="w-full py-2 rounded-xl bg-gradient-to-r from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 text-slate-950 font-bold text-xs transition">🔨 Özel Ruhani Eseri Döv (55 Alt Taş · 2 Ay)</button>
+            </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#111318] border border-purple-500/35 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-purple-200">Şanslı Pazar &amp; Gezgin Mağazası</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Aşaman ve Şans niteliğine göre nadir silahlar, zırhlar, teknikler ve iksirler belirir.</p>
+              </div>
+              <button id="btn-refresh-market" type="button" class="px-3 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition">Tezgahları Yenile (5 Taş)</button>
+            </div>
+            <div id="market-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+          </div>
+
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-teal-200">Yan Meslek Gelişimi (4 Uzmanlık)</h3>
+                <p id="prof-subtitle" class="text-xs text-slate-400 mt-0.5"></p>
+              </div>
+              <span id="prof-rank-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-900 border border-teal-600/40 text-teal-300"></span>
+            </div>
+            <div id="professions-progress-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-semibold text-amber-200">Üretim Tarifleri (Sv.1 → Sv.5 Dao Zanaatkarı)</div>
+                <div id="recipe-filter-bar" class="flex flex-wrap gap-1 text-[10px]">
+                  <button type="button" data-rfilter="all" class="rfilter-btn px-2 py-0.5 rounded bg-amber-500/20 border border-amber-500/60 text-amber-200 font-bold">Tümü</button>
+                  <button type="button" data-rfilter="alchemy" class="rfilter-btn px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">Simya</button>
+                  <button type="button" data-rfilter="formation" class="rfilter-btn px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">Formasyon</button>
+                  <button type="button" data-rfilter="forging" class="rfilter-btn px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">Dövme</button>
+                  <button type="button" data-rfilter="taming" class="rfilter-btn px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300">Terbiye</button>
+                </div>
+              </div>
+              <div id="craft-recipes-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: SECT, CAVE ABODE & SECRET REALM -->
+        <div id="tab-sect" class="hidden space-y-4">
+          <!-- FAZ 2: 2.5D Sect & Cave Abode Living Diorama -->
+          <div class="rounded-2xl bg-[#111318] border border-teal-500/40 p-4 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-sm sm:text-base font-bold text-teal-200">2.5D Tarikat &amp; Mağara Zirvesi Dioraması</h3>
+                <p id="diorama-status-text" class="text-[11px] text-slate-400 mt-0.5">Mağara seviyene, Qi formasyonuna ve hizmetkarlarına göre canlı güncellenir.</p>
+              </div>
+              <button id="btn-diorama-theme" type="button" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-teal-500/40 text-teal-200 hover:bg-teal-950 text-[11px] font-semibold transition">Atmosfer: <span id="diorama-theme-label">Yeşim Sisi</span></button>
+            </div>
+            <div class="rounded-xl overflow-hidden border border-slate-800 bg-[#070b14]">
+              <canvas id="sect-diorama-canvas" class="w-full h-[215px] sm:h-[245px] block select-none"></canvas>
+            </div>
+          </div>
+          <!-- Sect Membership & Rank -->
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-amber-200">Tarikat / Klan Sistemi &amp; Rütbe</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Bir tarikata katıl, görev panosundan katkı puanı topla ve Tarikat Liderliğine kadar yüksel.</p>
+              </div>
+              <span id="sect-status-badge" class="text-xs px-3 py-1 rounded-full bg-slate-900 border border-amber-500/40 text-amber-200">Bağımsız Gezgin</span>
+            </div>
+            <div id="sect-content" class="space-y-3"></div>
+          </div>
+
+          <!-- Cave Abode (Mağara Malikânesi) -->
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-teal-200">Kişisel Mağara Malikânesi (Cave Abode)</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Kendi sığınağını geliştir: Qi formasyonu, ruhani bitki bahçesi ve koruma tuzakları kalıcı avantaj sağlar.</p>
+              </div>
+              <button id="btn-harvest-garden" type="button" class="px-3 py-1.5 rounded-xl bg-teal-950/80 hover:bg-teal-600 hover:text-slate-950 border border-teal-600/60 text-teal-200 text-xs font-semibold transition">Bahçeden Hasat Al</button>
+            </div>
+            <div id="cave-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-3"></div>
+            <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-amber-200">Malikâne Hizmetkarları &amp; Lojistik Yönetimi</div>
+                  <div class="text-[11px] text-slate-400">Bağlı hizmetkarları bitki yetiştirme, kaynak toplama veya malikâne savunması görevlerine ata.</div>
+                </div>
+                <button id="btn-hire-servant" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-[11px] transition">Hizmetkar Al (15 Taş)</button>
+              </div>
+              <div id="servants-panel"></div>
+            </div>
+          </div>
+
+          <!-- Grand Sect Tournament & Demon Tide War -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="rounded-2xl bg-[#111318] border border-amber-500/40 p-4 flex flex-col justify-between gap-3">
+              <div>
+                <h4 class="font-xianxia text-sm font-bold text-amber-200">Büyük Tarikatlar Turnuvası</h4>
+                <p class="text-[11px] text-slate-400 mt-1">Bölge dahileriyle ardışık düelloya çık; kazanırsan ünvan, Orta Ruh Taşı ve yüksek itibar kazan.</p>
+              </div>
+              <button id="btn-sect-tournament" type="button" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-slate-950 font-bold text-xs transition">Turnuvaya Katıl</button>
+            </div>
+            <div class="rounded-2xl bg-[#111318] border border-rose-700/50 p-4 flex flex-col justify-between gap-3">
+              <div>
+                <h4 class="font-xianxia text-sm font-bold text-rose-200">Şeytani Dalga Cephesi (Diyar Savaşı)</h4>
+                <p class="text-[11px] text-slate-400 mt-1">Sınırdaki karanlık canavar dalgasına karşı savaş; cephe puanıyla nadir hazine ve Ruh Özü kazan.</p>
+              </div>
+              <button id="btn-demon-tide" type="button" class="w-full py-2 rounded-xl bg-rose-800 hover:bg-rose-700 disabled:opacity-40 text-white font-bold text-xs transition">Cepheye Git (3 Ay)</button>
+            </div>
+          </div>
+
+          <!-- Secret Realm Expedition -->
+          <div class="rounded-2xl bg-gradient-to-r from-[#141224] to-[#111318] border border-purple-500/50 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-purple-200">🌌 Kadim Gizli Alemler (Mijing — Nadir &amp; Büyük Ödüllü)</h3>
+                <p id="secret-realm-desc" class="text-xs text-slate-300 mt-0.5">10–20 yılda bir açılan aşama kademeli boyut yarıkları. Şans ve Kavrayışına göre sınıf atlatan kadim miraslar sunar; yüksek aşamalılar alt alemlere giremez.</p>
+              </div>
+              <button id="btn-enter-secret-realm" type="button" class="hidden"></button>
+            </div>
+            <div id="secret-realms-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs"></div>
+          </div>
+
+          <!-- Heavenly Ranking (Gök Listesi — Top 10 Cultivators of the Four Domains) -->
+          <div class="rounded-2xl bg-[#111318] border border-amber-500/40 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-amber-200 flex items-center gap-2">
+                  <i data-lucide="trophy" class="w-4 h-4 text-amber-400"></i> Gök Listesi (Diyarların En Güçlü 10 Dahisi)
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Dört Büyük Diyar'ın en güçlü gelişimcileri canlı savaş gücüne göre sıralanır. Üstündeki rakiplere meydan okuyup 1. sırayı kap!</p>
+              </div>
+              <span id="player-rank-badge" class="text-xs px-3 py-1 rounded-full bg-amber-950/70 border border-amber-500/50 text-amber-200 font-bold">Sıran: —</span>
+            </div>
+            <div id="heavenly-ranking-list" class="space-y-1.5"></div>
+          </div>
+        </div>
+
+        <!-- TAB: MERIDIANS, DUAL-PATH, BLOODLINE, DAO LAWS, KARMA & TITLES -->
+        <div id="tab-dao" class="hidden space-y-4">
+          <!-- Karma, Titles & Dual-Path (Body & Soul) -->
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-amber-200">Beden &amp; Ruh İkili Gelişimi · Karma &amp; Ünvanlar</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Qi mühürlense bile Beden ve Ruh gücün seni taşır. Karma dengen felaketleri ve kaderi etkiler.</p>
+              </div>
+              <span id="karma-badge" class="text-xs px-3 py-1 rounded-full bg-slate-900 border border-purple-500/50 text-purple-200">Karma: Dengeli (0)</span>
+            </div>
+            <div id="dual-path-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <div class="pt-2 border-t border-slate-800/80">
+              <div class="text-xs font-semibold text-amber-300 mb-1.5">Kazanılan Efsanevi Ünvanlar</div>
+              <div id="titles-badges" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+
+          <!-- 8 Main Meridians -->
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-teal-200">8 Ana Meridyen Haritası</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Her açılan meridyen kalıcı Qi hızı ve savaş gücü kazandırır.</p>
+              </div>
+              <span id="meridian-count-badge" class="text-xs text-teal-300 font-semibold">0 / 8 Açık</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center">
+              <div class="sm:col-span-4 flex justify-center bg-[#0a0b0e] rounded-xl border border-slate-800/80 p-3">
+                <svg id="meridian-svg" viewBox="0 0 140 175" class="w-32 h-40">
+                  <!-- Stylized Meditating Cultivator Silhouette -->
+                  <circle cx="70" cy="28" r="14" fill="#161b26" stroke="#334155" stroke-width="1.5"/>
+                  <path d="M52,48 Q70,42 88,48 L96,105 L44,105 Z" fill="#161b26" stroke="#334155" stroke-width="1.5"/>
+                  <path d="M44,105 Q22,120 28,142 Q50,152 70,145 Q90,152 112,142 Q118,120 96,105 Z" fill="#161b26" stroke="#334155" stroke-width="1.5"/>
+                  <!-- Dantian Core -->
+                  <circle cx="70" cy="112" r="7" fill="#0d9488" opacity="0.5"/>
+                  <g id="meridian-svg-nodes"></g>
+                </svg>
+              </div>
+              <div id="meridians-grid" class="sm:col-span-8 grid grid-cols-2 gap-2"></div>
+            </div>
+          </div>
+
+          <!-- Bloodline Awakening & Dao Laws -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="rounded-2xl bg-[#111318] border border-rose-800/50 p-5 space-y-3">
+              <h3 class="font-xianxia text-sm font-bold text-rose-200">Kan Hattı Uyanışı (Bloodline)</h3>
+              <div id="bloodline-panel" class="space-y-2.5"></div>
+            </div>
+            <div class="rounded-2xl bg-[#111318] border border-purple-800/50 p-5 space-y-3">
+              <h3 class="font-xianxia text-sm font-bold text-purple-200">Doğa Yasaları (Dao Laws)</h3>
+              <div id="laws-panel" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB: POCKET WORLD ARTIFACT, CLONE, BEAST, ARTIFACT & DARK LEGACY -->
+        <div id="tab-assets" class="hidden space-y-4">
+          <!-- Pocket World Artifact (Eser İçi Küçük Dünya) -->
+          <div class="rounded-2xl bg-gradient-to-br from-[#111822] to-[#111318] border border-teal-500/45 p-5 space-y-4 jade-glow">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-teal-200 flex items-center gap-2">
+                  <i data-lucide="globe-2" class="w-4 h-4 text-teal-400"></i>
+                  Cep Dünyası Hazinesi (Eser İçi Küçük Dünya)
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Taşınabilir bir yeşim eser içinde kendi minyatür dünyanı kur; içinde zaman hızlanır, otlar yetişir ve düelloda rakipleri içine hapsedebilirsin.</p>
+              </div>
+              <span id="pocket-world-badge" class="text-xs px-2.5 py-1 rounded-full bg-teal-950 border border-teal-600/50 text-teal-200">Kilitli</span>
+            </div>
+            <div id="pocket-world-panel"></div>
+            <!-- Sect & Pocket World Structures Construction -->
+            <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-200 flex items-center gap-1.5">
+                  <i data-lucide="castle" class="w-3.5 h-3.5 text-teal-300"></i> Tarikat &amp; Cep Dünyası İnşası (Kalıcı Yapılar)
+                </span>
+                <span class="text-[10px] text-teal-300">Sv.0 → Sv.3 · Yıllık Pasif Üretim &amp; Bonus</span>
+              </div>
+              <div id="buildings-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+
+          <!-- Split-Soul Clone / Avatar -->
+          <div class="rounded-2xl bg-[#111318] border border-purple-700/45 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-purple-200">Dış Beden / Klon Tekniği (Split Soul)</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Ruhunu bölüp bir klon yarat; sen inzivadayken bile senin yerine kaynak toplasın veya keşfe çıksın.</p>
+              </div>
+            </div>
+            <div id="clone-panel"></div>
+          </div>
+          <!-- Spirit Beast Companion -->
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-teal-200">Ruhani Canavar Yoldaş &amp; Evrim</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Bir canavar yumurtası edin, besleyip kadim bir efsaneye evrimleştir ve düellolarda yanında çarpıştır.</p>
+              </div>
+            </div>
+            <div id="beast-panel"></div>
+          </div>
+
+          <!-- Spirit Artifact & Weapon Spirit -->
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+            <div>
+              <h3 class="font-xianxia text-base font-bold text-amber-200">Ruhani Hazine &amp; Silah Ruhu (Kan Bağlama)</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Kanınla bağlanan kadim bir hazine seninle birlikte gelişir; savaşta ve felaketlerde güç katar.</p>
+            </div>
+            <div id="artifact-panel"></div>
+          </div>
+
+          <!-- Dark Legacy: Soul Puppet & Blood Altar -->
+          <div class="rounded-2xl bg-[#111318] border border-rose-900/60 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-rose-300">Karanlık Miras: Ruh Kuklası &amp; Kan Sunağı</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Yasaklı güçler hızlı yükseliş sunar ancak İç İblisleri besler ve başına ödül (Bounty) konulmasına yol açabilir.</p>
+              </div>
+              <span id="soul-essence-badge" class="text-xs px-2.5 py-1 rounded-full bg-rose-950/70 border border-rose-700/60 text-rose-200">Ruh Özü: 0</span>
+            </div>
+            <div id="dark-legacy-panel" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4: WORLD REALMS & TRAVEL -->
+        <div id="tab-travel" class="hidden space-y-4">
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+            <div>
+              <h3 class="font-xianxia text-base font-bold text-amber-200">Büyük Diyarlar &amp; Dünya Haritası</h3>
+              <p class="text-xs text-slate-400 mt-0.5">Gelişim aşaman yükseldikçe yeni diyarların ve yüksek Qi bölgelerinin mühürleri açılır. Her diyarın kendi hizipleri ve tehlikeleri vardır.</p>
+            </div>
+            <!-- Interactive Bordered Continent World Map SVG -->
+            <div class="rounded-xl bg-[#090b10] border border-amber-500/30 p-3 sm:p-4 space-y-3 overflow-hidden">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-[11px] uppercase tracking-widest text-amber-300 font-bold flex items-center gap-1.5">
+                  <i data-lucide="map" class="w-3.5 h-3.5"></i> İnteraktif Dört Büyük Diyar Haritası (Bölge Seç &amp; Seyahat Et)
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 text-[10px] text-slate-400">
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-teal-400 inline-block"></span>Bulunduğun Yer</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span>Açık Bölge</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-slate-600 inline-block"></span>Kilitli</span>
+                </div>
+              </div>
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="inline-flex items-center gap-1.5">
+                  <button id="btn-map-mode-25d" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition">2.5D Canlı Harita</button>
+                  <button id="btn-map-mode-classic" type="button" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 hover:bg-slate-700 transition">Klasik Harita</button>
+                </div>
+                <div class="inline-flex items-center gap-1">
+                  <button id="btn-map-zoom-in" type="button" title="Yakınlaştır" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">+</button>
+                  <button id="btn-map-zoom-out" type="button" title="Uzaklaştır" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">−</button>
+                  <button id="btn-map-reset" type="button" title="Ortala" class="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[10px]">Sıfırla</button>
+                </div>
+              </div>
+              <div id="world-map-25d-wrap" class="relative rounded-xl overflow-hidden border border-amber-500/35 bg-[#04060c]">
+                <canvas id="world-map-25d-canvas" class="w-full h-[300px] sm:h-[420px] block touch-none select-none"></canvas>
+                <div class="absolute bottom-2 left-2.5 pointer-events-none text-[10px] text-slate-400/90 bg-black/55 px-2 py-0.5 rounded-md">Sürükle: Gez · Tekerlek/+/-: Yakınlaş · Bölgeye Dokun: Seç</div>
+              </div>
+              <div id="world-map-classic-wrap" class="hidden relative rounded-xl overflow-hidden border border-slate-800/90 bg-[#06080d]">
+                <svg id="world-map-svg" viewBox="0 0 1000 580" class="w-full h-auto block select-none"></svg>
+              </div>
+              <div id="map-selected-panel" class="p-3.5 rounded-xl bg-[#0d1017] border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3"></div>
+            </div>
+            <div id="travel-grid" class="space-y-5"></div>
+          </div>
+        </div>
+
+        <!-- TAB 4B: NPC RELATIONSHIPS -->
+        <div id="tab-relations" class="hidden space-y-4">
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-amber-200">İlişkiler, Bağlar &amp; Kelebek Etkisi</h3>
+                <p class="text-xs text-slate-400 mt-0.5">NPC ilişkileri -100 (Kan Davalı) ile +100 (Dao Yoldaşı) arasında dinamik olarak değişir. Hediye sunabilir, Dao paylaşabilir veya baskı kurabilirsin.</p>
+              </div>
+              <span id="npc-count-badge" class="text-xs px-2.5 py-1 rounded-full bg-slate-900 border border-amber-500/40 text-amber-200"></span>
+            </div>
+            <!-- Automatic Kin, Portrait & Lore Generator Bar -->
+            <div class="p-3.5 rounded-xl bg-[#0c0e13] border border-purple-500/40 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-purple-200 flex items-center gap-1.5">
+                  <i data-lucide="wand-2" class="w-3.5 h-3.5 text-amber-300"></i> Otomatik Akraba, Portre &amp; Arka Plan Üretici
+                </div>
+                <span class="text-[10px] text-teal-300">Irk/Klan Uyumlu · 3 Aşamalı Görevli</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Tanıştığın herhangi bir kadın karakter (Ejderha, Anka, İblis, Tilki, Elf veya Tarikat) için otomatik olarak portreli, arka planlı, gizli sırlı ve 3 aşamalı kişisel görevli yetişkin akrabalar (Anne, Abla, Teyze, Kuzen) üretilir.</p>
+              <div class="flex flex-wrap gap-2">
+                <select id="kin-source-select" class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-[#0a0b0e] border border-slate-700 text-xs text-slate-200"></select>
+                <button id="btn-generate-kin" type="button" class="px-3.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs transition shrink-0">✦ Yeni Akraba &amp; Arka Plan Üret</button>
+              </div>
+            </div>
+
+            <!-- Featured Main Characters + Generated Kin Cast -->
+            <div class="space-y-2">
+              <div class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Karakter &amp; Akraba Kadrosu (Biyografi, Arka Plan &amp; 3 Aşamalı Görev İçin Tıkla)
+              </div>
+              <div id="main-cast-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+            </div>
+
+            <div id="relations-grid" class="grid grid-cols-1 gap-3"></div>
+          </div>
+
+          <!-- Dao Companions, Romance, Heirs & Disciple -->
+          <div class="rounded-2xl bg-[#111318] border border-purple-800/50 p-5 space-y-4">
+            <h3 class="font-xianxia text-base font-bold text-purple-200">Dao Yoldaşları, Soy (Varisler) &amp; Çırak</h3>
+            <div id="legacy-panel" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+            <!-- Visual Family, Harem & Kin Lineage Tree -->
+            <div class="pt-3 border-t border-slate-800/80 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-300 flex items-center gap-1.5">
+                  <i data-lucide="git-branch" class="w-3.5 h-3.5"></i> Görsel Soy, Harem &amp; Akraba Ağacı
+                </span>
+                <span class="text-[10px] text-slate-400">Bağlı eşler, akrabaları ve varisler</span>
+              </div>
+              <div id="family-tree-panel" class="p-3.5 rounded-xl bg-[#0a0c12] border border-purple-500/30 space-y-3"></div>
+            </div>
+            <!-- Lantern Festival & Jade Letters Strip -->
+            <div class="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-[#0c0e13] border border-amber-500/35 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-amber-200">🏮 Fener Festivali</span>
+                  <span id="festival-season-badge" class="text-[10px] text-teal-300">İlkbahar / Sonbahar</span>
+                </div>
+                <p class="text-[11px] text-slate-400">Festival mevsiminde seçtiğin bir kişiyi davet edip fener uçur (+16 İlişki, +%18 Uyum).</p>
+                <div class="flex gap-1.5">
+                  <select id="festival-guest-select" class="flex-1 px-2 py-1.5 rounded-lg bg-[#0a0b0e] border border-slate-700 text-xs text-slate-200"></select>
+                  <button id="btn-attend-festival" type="button" class="px-3 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-slate-950 font-bold text-xs shrink-0 transition">Davet Et</button>
+                </div>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#0c0e13] border border-teal-500/35 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-xs font-bold text-teal-200">📜 Yeşim Mektuplar</span>
+                  <span id="letters-count-badge" class="text-[10px] text-slate-400">0 Mektup</span>
+                </div>
+                <div id="jade-letters-box" class="space-y-1.5 max-h-24 overflow-y-auto text-[11px] text-slate-300"></div>
+              </div>
+            </div>
+            <!-- Grand Harem & Allied Clan Banquet + Ancestor Legacy Seal -->
+            <div class="pt-3 border-t border-slate-800/80 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div class="p-3.5 rounded-xl bg-[#120e18] border border-rose-500/40 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-rose-200">🍷 Büyük Harem &amp; Klan Ziyafeti</div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Tüm Dao Eşlerin, akrabaların ve Müttefik Irk elçileriyle görkemli şölen düzenle (+%25 Harem Uyumu, tüm eş/akrabalara +12 İlişki, müttefik ırklara +10 İlişki, +1 Gizli İpucu).</p>
+                </div>
+                <button id="btn-grand-banquet" type="button" class="w-full py-2 rounded-xl bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs transition">Ziyafet Düzenle (45 Alt Taş · 1 Ay)</button>
+              </div>
+              <div class="p-3.5 rounded-xl bg-[#11121a] border border-amber-500/40 flex flex-col justify-between gap-2">
+                <div>
+                  <div class="text-xs font-bold text-amber-200">✦ Kadim Ata Mirasını Mühürle (Reenkarnasyon)</div>
+                  <p class="text-[11px] text-slate-400 mt-0.5">Bu karakterin en güçlü tekniğini, ekipmanını ve ruh taşı servetinin bir kısmını yeni oyunlarda devralınacak "Kadim Ata Mirası" olarak mühürle.</p>
+                </div>
+                <button id="btn-seal-ancestor" type="button" class="w-full py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs transition">Ata Mirasını Mühürle (New Game+)</button>
+              </div>
+            </div>
+
+            <!-- Heirs with Want-Heirs Toggle & 9-Month Countdown -->
+            <div class="pt-3 border-t border-slate-800/80 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="text-xs font-bold text-amber-200">Soy &amp; Varisler</span>
+                  <span id="heirs-count-badge" class="text-[11px] text-slate-400">0 Varis</span>
+                </div>
+                <button id="btn-toggle-want-heirs" type="button" class="px-2.5 py-1 rounded-lg border text-[11px] font-semibold transition">Varis İsteği: Kapalı</button>
+              </div>
+              <div id="expecting-heirs-box" class="hidden text-xs text-purple-200 bg-purple-950/40 border border-purple-500/40 rounded-xl p-2.5"></div>
+              <div id="heirs-panel" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 5: CHRONICLE LOG & SECRET CLUE LEDGER -->
+        <div id="tab-chronicle" class="hidden space-y-4">
+          <div class="rounded-2xl bg-[#111318] border border-amber-500/35 p-5 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-amber-200 flex items-center gap-2">
+                  <i data-lucide="key-round" class="w-4 h-4 text-amber-400"></i>
+                  Sır Defteri &amp; Toplanan İpuçları
+                </h3>
+                <p class="text-xs text-slate-400 mt-0.5">Bölümlerde topladığın kadim ipuçları birleştiğinde Kayıp Ölümsüz Mezarının sırrını açar.</p>
+              </div>
+              <button id="btn-solve-clues" type="button" disabled class="px-3 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-500 disabled:opacity-40 text-slate-950 font-bold text-xs transition">Sırrı Birleştir (0/3)</button>
+            </div>
+            <div id="clues-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+          </div>
+
+          <div class="rounded-2xl bg-[#111318] border border-slate-800/90 p-5">
+            <div class="flex items-center justify-between mb-4">
+              <h3 class="font-xianxia text-base font-bold text-amber-200">Kader Günlüğü (Olay Geçmişi)</h3>
+              <span id="chronicle-count" class="text-xs text-slate-400">0 Kayıt</span>
+            </div>
+            <div id="chronicle-list" class="space-y-3 max-h-[600px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- TAB 10: ANCIENT RACES & CLAN GEOPOLITICS -->
+        <div id="tab-races" class="hidden space-y-4">
+          <div class="rounded-2xl bg-[#111318] border border-amber-500/35 p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="font-xianxia text-base font-bold text-amber-200">Kadim Irklar, Sosyal Yaşam &amp; Klan Diplomasisi</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Anka Kuşu, Kadim Ejderha, Karanlık İblis, Dokuz Kuyruklu Tilki ve Ay Elf soyları kendi iç politikalarını ve festivallerini yaşar. Şartları sağladığında ittifak kurabilir, evlenip harem/Dao eşine katabilir, liderlerini düelloda öldürebilir veya klanlarını işgal edip haraç/vasal boyunduruğuna alabilirsin.</p>
+              </div>
+              <span id="races-summary-badge" class="text-xs px-2.5 py-1 rounded-full bg-amber-950/60 border border-amber-500/40 text-amber-200">5 Kadim Irk</span>
+            </div>
+            <div id="races-social-news" class="p-3 rounded-xl bg-[#0c0e13] border border-slate-800 text-xs text-slate-300"></div>
+            <!-- Grand Inter-Race Coalition War Panel -->
+            <div class="p-3.5 rounded-xl bg-[#140e1a] border border-rose-500/40 space-y-2.5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="text-xs font-bold text-rose-200 flex items-center gap-1.5">
+                  <i data-lucide="swords" class="w-3.5 h-3.5 text-amber-300"></i> Büyük Irklar Savaşı &amp; Koalisyon Seferi
+                </div>
+                <span id="coalition-power-badge" class="text-[10px] px-2 py-0.5 rounded-full bg-rose-950/70 border border-rose-500/40 text-amber-200">Koalisyon Gücü: 0</span>
+              </div>
+              <p class="text-[11px] text-slate-400">Müttefik ve Vasal klanların ile tarikatını tek sancak altında toplayıp hedef bir Kadim Irka büyük sefer düzenle. Zaferde Ruh Damarı Hâkimiyeti ve büyük savaş ganimeti kazanırsın.</p>
+              <div class="flex flex-wrap gap-2">
+                <select id="coalition-target-select" class="flex-1 min-w-[180px] px-2.5 py-1.5 rounded-lg bg-[#0a0b0e] border border-slate-700 text-xs text-slate-200"></select>
+                <button id="btn-launch-coalition-war" type="button" class="px-4 py-1.5 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold text-xs transition shrink-0">⚔ Büyük Seferi Başlat</button>
+              </div>
+            </div>
+            <div id="races-grid" class="grid grid-cols-1 gap-4"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: MANDATORY FIXED STATUS PANEL -->
+      <aside id="status-sidebar" class="hidden lg:block lg:col-span-4">
+        <div class="sticky top-20 rounded-2xl bg-[#111318] border border-slate-800/90 p-4 sm:p-5 space-y-3.5 shadow-2xl">
+          <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+            <h2 class="font-xianxia text-sm font-bold text-amber-300 tracking-wider flex items-center gap-2">
+              <i data-lucide="scroll-text" class="w-4 h-4 text-amber-400"></i>
+              DURUM PANELİ
+            </h2>
+            <div class="flex items-center gap-1.5">
+              <button id="btn-copy-status" type="button" title="Durum Panelini Metin Olarak Kopyala" class="text-[11px] px-2 py-1 rounded-lg bg-slate-900 border border-slate-700/80 text-slate-300 hover:text-amber-300 hover:border-amber-500/40 inline-flex items-center gap-1">
+                <i data-lucide="copy" class="w-3 h-3"></i> Kopyala
+              </button>
+              <button id="btn-close-mobile-status" type="button" class="lg:hidden p-1 rounded-lg bg-slate-800 text-slate-300">
+                <i data-lucide="x" class="w-4 h-4"></i>
+              </button>
+            </div>
+          </div>
+
+          <div id="status-panel-content" class="space-y-3 text-xs"></div>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- MODAL: GAME OVER / DEATH / ASCENSION -->
+  <div id="modal-gameover" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full rounded-2xl bg-[#111318] border border-rose-700/60 p-6 shadow-2xl space-y-4 text-center crimson-glow">
+      <div class="w-12 h-12 rounded-full bg-rose-950/80 border border-rose-600/60 mx-auto flex items-center justify-center">
+        <i id="gameover-icon" data-lucide="skull" class="w-6 h-6 text-rose-400"></i>
+      </div>
+      <h2 id="gameover-title" class="font-xianxia text-2xl font-bold text-rose-200">Dao Yolu Sona Erdi</h2>
+      <p id="gameover-reason" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+      <div id="gameover-stats" class="rounded-xl bg-[#0a0b0e] border border-slate-800 p-3.5 text-left text-xs text-slate-300 space-y-1.5"></div>
+      <div class="space-y-2">
+        <button id="btn-legacy-reincarnate" type="button" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-sm transition">
+          Mirasla Yeniden Doğ (Çırak / Soy Bonusuyla Başla)
+        </button>
+        <button id="btn-reincarnate" type="button" class="w-full py-2 rounded-xl bg-slate-800 hover:bg-amber-600 hover:text-slate-950 text-slate-200 font-semibold text-xs transition">
+          Sıfırdan Reenkarnasyon
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: TACTICAL TURN-BASED COMBAT -->
+  <div id="modal-combat" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="max-w-lg w-full rounded-2xl bg-[#111318] border border-rose-700/60 p-5 space-y-4 shadow-2xl crimson-glow">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 id="combat-title" class="font-xianxia text-base font-bold text-rose-200 flex items-center gap-2">
+          <i data-lucide="swords" class="w-4 h-4 text-rose-400"></i> Taktiksel Düello
+        </h3>
+        <span id="combat-turn-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-900 text-amber-300 border border-slate-700">Tur 1</span>
+      </div>
+      <div id="combat-pressure-banner" class="hidden p-2 rounded-xl bg-rose-950/75 border border-rose-500/70 text-[11px] text-rose-200 font-semibold"></div>
+      <div class="grid grid-cols-2 gap-3 text-xs relative">
+        <div id="combat-p-card" class="p-3 rounded-xl bg-[#0c0e13] border border-teal-800/50 space-y-1.5 relative overflow-hidden">
+          <div class="flex items-center gap-2">
+            <img id="combat-p-img" src="assets/images/art_07.jpg" alt="Oyuncu" class="dao-portrait-live w-10 h-10 rounded-full object-cover border border-teal-500/60 shrink-0" />
+            <div class="font-bold text-teal-200 truncate" id="combat-p-name">Sen</div>
+          </div>
+          <div class="flex justify-between text-[11px]"><span>Sağlık</span><strong id="combat-p-hp" class="text-emerald-300">100%</strong></div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div id="combat-p-hp-bar" class="h-full bg-emerald-500 transition-all" style="width:100%"></div></div>
+          <div class="text-[10px] text-slate-400 truncate" id="combat-p-extra"></div>
+          <div id="combat-p-vfx" class="pointer-events-none absolute inset-0 flex items-center justify-center"></div>
+          <div id="combat-p-dmg" class="pointer-events-none absolute top-2 right-2 font-black text-rose-400 text-sm"></div>
+        </div>
+        <div id="combat-e-card" class="p-3 rounded-xl bg-[#0c0e13] border border-rose-800/50 space-y-1.5 relative overflow-hidden">
+          <div class="flex items-center gap-2">
+            <img id="combat-e-img" src="assets/images/art_17.jpg" alt="Rakip" class="dao-portrait-live w-10 h-10 rounded-full object-cover border border-rose-500/60 shrink-0" />
+            <div class="min-w-0">
+              <div class="font-bold text-rose-200 truncate" id="combat-e-name">Rakip</div>
+              <div id="combat-e-arch" class="text-[9px] text-amber-300 truncate"></div>
+            </div>
+          </div>
+          <div class="flex justify-between text-[11px]"><span>Sağlık</span><strong id="combat-e-hp" class="text-rose-300">100</strong></div>
+          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden"><div id="combat-e-hp-bar" class="h-full bg-rose-500 transition-all" style="width:100%"></div></div>
+          <div class="text-[10px] text-amber-300 truncate" id="combat-e-intent">Niyet: Saldırı</div>
+          <div id="combat-e-vfx" class="pointer-events-none absolute inset-0 flex items-center justify-center"></div>
+          <div id="combat-e-dmg" class="pointer-events-none absolute top-2 right-2 font-black text-amber-300 text-sm"></div>
+        </div>
+      </div>
+      <div id="combat-log" class="h-32 overflow-y-auto rounded-xl bg-[#0a0b0e] border border-slate-800 p-3 text-xs text-slate-300 space-y-1.5"></div>
+      <div id="combat-actions" class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+        <button type="button" data-cact="tech" class="py-2 px-2.5 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs transition">Teknik Saldırı</button>
+        <button type="button" data-cact="defend" class="py-2 px-2.5 rounded-xl bg-teal-900/80 hover:bg-teal-700 border border-teal-600/60 text-teal-100 font-semibold text-xs transition">Qi Savunması</button>
+        <button type="button" data-cact="item" class="py-2 px-2.5 rounded-xl bg-purple-900/80 hover:bg-purple-700 border border-purple-600/60 text-purple-100 font-semibold text-xs transition">Zehir / Tılsım</button>
+        <button type="button" data-cact="ally" class="py-2 px-2.5 rounded-xl bg-sky-900/80 hover:bg-sky-700 border border-sky-600/60 text-sky-100 font-semibold text-xs transition">Canavar / Kukla</button>
+        <button type="button" data-cact="companion" class="py-2 px-2.5 rounded-xl bg-pink-950/90 hover:bg-pink-800 border border-pink-600/70 text-pink-100 font-semibold text-xs transition">Dao Yoldaşı Desteği</button>
+        <button type="button" data-cact="ultimate" class="py-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-600 to-rose-600 hover:from-amber-500 hover:to-rose-500 text-white font-bold text-xs transition">✦ Nihai Dao Sanatı</button>
+        <button type="button" data-cact="pocket" class="py-2 px-2.5 rounded-xl bg-teal-950/90 hover:bg-teal-700 border border-teal-600/70 text-teal-100 font-semibold text-xs transition">Cep Dünyasına Hapset</button>
+        <button type="button" data-cact="seal" class="py-2 px-2.5 rounded-xl bg-fuchsia-950/90 hover:bg-fuchsia-800 border border-fuchsia-600/70 text-fuchsia-200 font-semibold text-xs transition">Ruh Sözleşmesi (Köle)</button>
+        <button type="button" data-cact="burn" class="py-2 px-2.5 rounded-xl bg-rose-950/90 hover:bg-rose-800 border border-rose-600/70 text-rose-200 font-semibold text-xs transition">Yaşam Yak (-3 Yıl)</button>
+        <button id="btn-combat-bt" type="button" data-cact="breakthrough" class="hidden py-2 px-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-teal-400 hover:from-amber-400 hover:to-teal-300 text-slate-950 font-black text-xs transition col-span-2 sm:col-span-3">⚡ Savaşta Alem Kır (Krizde Aydınlanma!)</button>
+        <button type="button" data-cact="flee" class="py-2 px-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-semibold text-xs transition">Geri Çekil</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HEAVENLY TRIBULATION MINI-TRIAL -->
+  <div id="modal-tribulation" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full rounded-2xl bg-[#111318] border border-purple-500/70 p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-widest text-purple-300">GÖKSEL FELAKET SINAVI</span>
+        <span id="trib-wave-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-purple-950 border border-purple-500/60 text-amber-200">Dalga 1 / 3</span>
+      </div>
+      <h3 id="trib-title" class="font-xianxia text-lg font-bold text-amber-200">Gök Yıldırımı İniyor!</h3>
+      <p id="trib-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+      <div class="flex justify-between text-xs bg-[#0a0b0e] p-2.5 rounded-xl border border-slate-800">
+        <span>Kalan Sağlık: <strong id="trib-hp" class="text-emerald-300">%100</strong></span>
+        <span>İç İblis: <strong id="trib-hd" class="text-purple-300">%0</strong></span>
+      </div>
+      <div class="space-y-2">
+        <button type="button" data-tact="body" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-amber-600 hover:text-slate-950 text-slate-100 text-xs font-semibold text-left transition">1. Bedenle ve Qi Kalkanıyla Karşıla (Dayanıklılık &amp; Hazine)</button>
+        <button type="button" data-tact="will" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-purple-600 text-slate-100 text-xs font-semibold text-left transition">2. Dao İradesi ve Kavrayışla Parçala (Kavrayış &amp; Zihin)</button>
+        <button type="button" data-tact="talisman" class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-teal-600 hover:text-slate-950 text-slate-100 text-xs font-semibold text-left transition">3. Koruma Formasyonu / Tılsım Harca (En Güvenli)</button>
+        <button type="button" data-tact="burn" class="w-full py-2.5 px-3 rounded-xl bg-rose-950/80 hover:bg-rose-700 border border-rose-700/60 text-rose-200 text-xs font-semibold text-left transition">4. Yaşam Özü Yak (-4 Yıl Ömür — Dalgayı Kesin Aş)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GRAND AUCTION HOUSE -->
+  <div id="modal-auction" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-md w-full rounded-2xl bg-[#111318] border border-amber-500/60 p-5 space-y-4 shadow-2xl gold-glow">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="font-xianxia text-base font-bold text-amber-200 flex items-center gap-2">
+          <i data-lucide="gavel" class="w-4 h-4 text-amber-400"></i> Büyük Açık Artırma Evi
+        </h3>
+        <button id="btn-close-auction" type="button" class="p-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="p-3.5 rounded-xl bg-[#0c0e13] border border-amber-500/30 space-y-1.5">
+        <div class="text-[10px] uppercase tracking-wider text-amber-400 font-bold">Mevcut Nadir Eser</div>
+        <div id="auc-item-name" class="text-sm font-bold text-slate-100">...</div>
+        <div id="auc-item-desc" class="text-xs text-slate-400">...</div>
+        <div class="flex justify-between pt-2 text-xs border-t border-slate-800/80">
+          <span>Güncel Teklif: <strong id="auc-price" class="text-amber-300">30 Taş</strong></span>
+          <span>Önde Olan: <strong id="auc-leader" class="text-teal-300">Rakip Klan</strong></span>
+        </div>
+      </div>
+      <div id="auc-log" class="text-xs text-slate-300 bg-[#0a0b0e] border border-slate-800 rounded-xl p-3 h-24 overflow-y-auto space-y-1"></div>
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-auc-bid" type="button" class="py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs transition">Teklif Artır (+10 Taş)</button>
+        <button id="btn-auc-bluff" type="button" class="py-2 rounded-xl bg-purple-900/80 hover:bg-purple-700 border border-purple-500/60 text-purple-100 font-semibold text-xs transition">Blöf &amp; Baskı (Kurnazlık)</button>
+        <button id="btn-auc-ambush" type="button" class="py-2 rounded-xl bg-rose-950/80 hover:bg-rose-700 border border-rose-700/60 text-rose-200 font-semibold text-xs transition">Çıkışta Pusuya Düşür</button>
+        <button id="btn-auc-next" type="button" class="py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs transition">Sonraki Eser / Çık</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CHARACTER BIOGRAPHY & PERSONAL QUEST CHAIN -->
+  <div id="modal-npc-bio" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="max-w-md w-full max-h-[88vh] overflow-y-auto rounded-2xl bg-[#111318] border border-amber-500/50 p-5 space-y-4 shadow-2xl gold-glow">
+      <div id="bio-backdrop-wrap" class="relative h-24 -mx-5 -mt-5 mb-2 overflow-hidden rounded-t-2xl border-b border-amber-500/30">
+        <img id="bio-backdrop" src="" alt="Arka Plan" class="w-full h-full object-cover opacity-55" />
+        <div class="absolute inset-0 bg-gradient-to-t from-[#111318] via-[#111318]/40 to-transparent"></div>
+        <span id="bio-origin-tag" class="absolute bottom-2 left-4 text-[10px] px-2 py-0.5 rounded-full bg-black/70 border border-amber-500/40 text-amber-200 font-semibold">Kadim Köken</span>
+      </div>
+      <div class="flex items-start justify-between gap-3 border-b border-slate-800 pb-3">
+        <div class="flex items-center gap-3">
+          <img id="bio-img" src="" alt="Karakter" class="w-16 h-16 rounded-2xl object-cover border-2 border-amber-500/60 shrink-0" />
+          <div>
+            <h3 id="bio-name" class="font-xianxia text-base font-bold text-amber-200">...</h3>
+            <div id="bio-title" class="text-[11px] text-teal-300">...</div>
+            <div id="bio-aff-badge" class="text-[11px] mt-1 font-semibold">...</div>
+          </div>
+        </div>
+        <button id="btn-close-bio" type="button" class="p-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <p id="bio-story" class="text-xs text-slate-300 leading-relaxed"></p>
+      <div class="p-3.5 rounded-xl bg-[#0c0e13] border border-purple-700/50 space-y-2">
+        <div class="flex items-center justify-between text-xs">
+          <strong class="text-purple-200">Kişisel Görev Zinciri</strong>
+          <span id="bio-quest-step" class="text-[10px] px-2 py-0.5 rounded bg-purple-950 text-amber-200">Aşama 1/3</span>
+        </div>
+        <div id="bio-quest-title" class="text-xs font-bold text-slate-100">...</div>
+        <p id="bio-quest-desc" class="text-[11px] text-slate-400"></p>
+        <button id="btn-do-npc-quest" type="button" class="w-full py-2 rounded-xl bg-purple-600 hover:bg-purple-500 disabled:opacity-40 text-white font-bold text-xs transition">Kişisel Görevi Yap</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button id="btn-bio-gift" type="button" class="py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-slate-950 font-bold text-xs transition">Hediye (15 Taş)</button>
+        <button id="btn-bio-keepsake" type="button" class="py-2 rounded-xl bg-rose-900/80 hover:bg-rose-700 border border-rose-500/60 text-rose-100 font-bold text-xs transition">💍 Yeşim İğne (40 Taş)</button>
+        <button id="btn-bio-role" type="button" class="py-2 rounded-xl bg-slate-800 hover:bg-teal-600 hover:text-slate-950 text-slate-200 font-semibold text-xs transition">Özel Rol Ata</button>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <button id="btn-bio-chat" type="button" class="py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs transition">💬 Serbest Sohbet</button>
+        <button id="btn-bio-romance" type="button" class="py-2.5 rounded-xl bg-rose-700 hover:bg-rose-600 disabled:opacity-40 text-white font-bold text-xs transition">🌙 Baş Başa Gece</button>
+        <button id="btn-bio-bond" type="button" class="py-2.5 rounded-xl bg-gradient-to-r from-purple-600 to-rose-600 hover:from-purple-500 hover:to-rose-500 disabled:opacity-45 text-white font-bold text-xs transition">Dao Yoldaşı Bağla</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: DAO CODEX & ACHIEVEMENTS -->
+  <div id="modal-codex" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="max-w-xl w-full max-h-[88vh] overflow-y-auto rounded-2xl bg-[#111318] border border-purple-500/50 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5 sticky top-0 bg-[#111318] z-10">
+        <h3 class="font-xianxia text-base font-bold text-purple-200 flex items-center gap-2">
+          <i data-lucide="award" class="w-4 h-4 text-amber-400"></i> Dao Kodex (Ansiklopedi) &amp; Başarımlar
+        </h3>
+        <button id="btn-close-codex" type="button" class="p-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div>
+        <div class="text-xs font-bold text-amber-300 mb-2">Kazanılan Başarımlar (Dao Kilometre Taşları)</div>
+        <div id="codex-achievements" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+      </div>
+      <div class="pt-3 border-t border-slate-800">
+        <div class="text-xs font-bold text-teal-300 mb-2">Gelişim Aşamaları Hiyerarşisi (Ölümlü → Ölümsüzlük)</div>
+        <div id="codex-realms" class="grid grid-cols-2 sm:grid-cols-3 gap-1.5 text-[11px]"></div>
+      </div>
+      <div class="pt-3 border-t border-slate-800 text-[11px] text-slate-400 space-y-1">
+        <div class="text-xs font-bold text-slate-200">Klavye Kısayolları (Masaüstü):</div>
+        <div>• <strong class="text-amber-300">1 – 4</strong> tuşları: Sahnede hızlı karar seçimi · <strong class="text-amber-300">Space</strong>: İnziva &amp; Teknik sekmesine geçiş.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: 3-SLOT SAVE MANAGER & EXPORT -->
+  <div id="modal-saves" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="max-w-md w-full max-h-[88vh] overflow-y-auto rounded-2xl bg-[#111318] border border-teal-500/50 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 class="font-xianxia text-base font-bold text-teal-200 flex items-center gap-2">
+          <i data-lucide="save" class="w-4 h-4 text-teal-400"></i> Kayıt Yuvaları (3 Slot) &amp; Dışa Aktar
+        </h3>
+        <button id="btn-close-saves" type="button" class="p-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="save-slots-list" class="space-y-2.5"></div>
+      <div class="pt-2 border-t border-slate-800 flex flex-wrap gap-2">
+        <button id="btn-export-json" type="button" class="flex-1 py-2 rounded-xl bg-slate-800 hover:bg-amber-600 hover:text-slate-950 text-slate-200 text-xs font-semibold transition">Hayat Özeti / JSON Kopyala</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: COMPANION JEALOUSY & CLAN PRESSURE EVENT -->
+  <div id="modal-harem-event" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="max-w-md w-full rounded-2xl bg-[#111318] border border-pink-500/60 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2">
+        <h3 class="font-xianxia text-base font-bold text-pink-200 flex items-center gap-2">
+          <i data-lucide="heart-handshake" class="w-4 h-4 text-pink-400"></i> Yoldaşlar Arası Gerilim &amp; Denge
+        </h3>
+        <span id="hevent-harm-badge" class="text-[11px] px-2 py-0.5 rounded-full bg-rose-950 text-rose-200 border border-rose-700/60">Uyum: %40</span>
+      </div>
+      <p id="hevent-desc" class="text-xs sm:text-sm text-slate-300 leading-relaxed"></p>
+      <div class="space-y-2">
+        <button type="button" data-hact="mediate" class="w-full py-2.5 px-3 rounded-xl bg-teal-900/80 hover:bg-teal-600 hover:text-slate-950 border border-teal-600/60 text-teal-100 text-xs font-semibold text-left transition">1. Adil Arabuluculuk &amp; Özel Zaman Ayır (1 Ay → +%18 Uyum)</button>
+        <button type="button" data-hact="banquet" class="w-full py-2.5 px-3 rounded-xl bg-amber-950/80 hover:bg-amber-600 hover:text-slate-950 border border-amber-600/60 text-amber-100 text-xs font-semibold text-left transition">2. Ruhani Ziyafet &amp; Eşit Hediye Dağıt (25 Taş → +%28 Uyum)</button>
+        <button type="button" data-hact="dominance" class="w-full py-2.5 px-3 rounded-xl bg-purple-950/80 hover:bg-purple-700 border border-purple-600/60 text-purple-100 text-xs font-semibold text-left transition">3. Sert Dao Otoritesi Kur (Ücretsiz — Aşaman yüksekse +%14 Uyum, +6 İç İblis)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INTERACTIVE CONTEXTUAL NPC CHAT -->
+  <div id="modal-npc-chat" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="max-w-lg w-full max-h-[88vh] flex flex-col rounded-2xl bg-[#111318] border border-teal-500/60 shadow-2xl overflow-hidden">
+      <div class="p-4 border-b border-slate-800 flex items-center justify-between gap-3 bg-[#0e1118]">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="chat-npc-img" src="" alt="NPC" class="w-11 h-11 rounded-full object-cover border-2 border-teal-500/70 shrink-0 hidden" />
+          <div class="min-w-0">
+            <h3 id="chat-npc-name" class="font-xianxia text-sm sm:text-base font-bold text-teal-200 truncate">Sohbet</h3>
+            <div id="chat-npc-meta" class="text-[11px] text-slate-400 truncate">...</div>
+          </div>
+        </div>
+        <button id="btn-close-npc-chat" type="button" class="p-1.5 rounded-lg bg-slate-800 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+
+      <div id="chat-messages" class="flex-1 overflow-y-auto p-4 space-y-3 min-h-[240px] max-h-[46vh] bg-[#0a0b0e]"></div>
+
+      <div class="p-3.5 border-t border-slate-800 bg-[#111318] space-y-2">
+        <div id="chat-quick-prompts" class="flex items-center gap-1.5 overflow-x-auto pb-1">
+          <button type="button" data-qmsg="Son gelişimin nasıl gidiyor?" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-300 hover:border-teal-500 shrink-0">Gelişimini Sor</button>
+          <button type="button" data-qmsg="Bu bölgedeki tehlikeler hakkında ne düşünüyorsun?" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-300 hover:border-teal-500 shrink-0">Bölgeyi Sor</button>
+          <button type="button" data-qmsg="Sana güveniyorum, seninle gurur duyuyorum." class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-300 hover:border-amber-500 shrink-0">Övgü / Güven</button>
+          <button type="button" data-qmsg="Birlikte sonraki hamlemizi planlayalım." class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-700 text-[10px] text-slate-300 hover:border-purple-500 shrink-0">Plan Yap</button>
+        </div>
+        <div class="flex gap-2">
+          <input id="chat-npc-input" type="text" maxlength="220" placeholder="İstediğin herhangi bir şey söyle..." class="flex-1 px-3 py-2.5 rounded-xl bg-[#0a0b0e] border border-slate-700 text-xs sm:text-sm text-slate-100 focus:outline-none focus:border-teal-500" />
+          <button id="btn-send-npc-chat" type="button" class="px-4 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs sm:text-sm shrink-0 transition">Gönder</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: INTERACTIVE ROMANTIC NIGHT (VENUE & MOMENT PICKER) -->
+  <div id="modal-romance" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
+    <div class="max-w-md w-full max-h-[88vh] overflow-y-auto rounded-2xl bg-[#111318] border border-rose-500/60 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <h3 id="rom-title" class="font-xianxia text-base font-bold text-rose-200 flex items-center gap-2">
+          <i data-lucide="moon-star" class="w-4 h-4 text-amber-400"></i> Baş Başa Gece
+        </h3>
+        <button id="btn-close-romance" type="button" class="p-1 rounded-lg bg-slate-800 text-slate-300 hover:text-white"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-semibold text-amber-200">1. Buluşma Mekanı Seç</div>
+        <div id="rom-venue-grid" class="grid grid-cols-1 gap-1.5 text-xs">
+          <button type="button" data-rvenue="bamboo" class="p-2.5 rounded-xl border text-left transition bg-rose-950/35 border-rose-500/70 text-rose-100"><strong>🌙 Ay Işığında Bambu Köşkü</strong> — Huzurlu gece (-%15 İç İblis, +%14 Uyum)</button>
+          <button type="button" data-rvenue="spring" class="p-2.5 rounded-xl border text-left transition bg-[#0c0e13] border-slate-800 text-slate-300"><strong>♨ Sıcak Ruhani Kaplıca</strong> — Beden ve Qi tazelenmesi (+%20 Sağlık, +%18 Qi)</button>
+          <button type="button" data-rvenue="pocket" class="p-2.5 rounded-xl border text-left transition bg-[#0c0e13] border-slate-800 text-slate-300"><strong>✦ Cep Dünyası Yıldız Bahçesi</strong> — Tam gizlilik, +%24 Qi &amp; +3% Doğa Yasası</button>
+        </div>
+      </div>
+      <div class="space-y-2">
+        <div class="text-xs font-semibold text-teal-200">2. Gecenin Akışı (Etkileşim)</div>
+        <div id="rom-moment-grid" class="grid grid-cols-1 gap-1.5 text-xs">
+          <button type="button" data-rmoment="tea" class="p-2.5 rounded-xl border text-left transition bg-teal-950/35 border-teal-500/70 text-teal-100"><strong>🍵 Şiir &amp; Ruhani Çay</strong> — Derin sohbet, yüksek ilişki (+8 İlişki)</button>
+          <button type="button" data-rmoment="secrets" class="p-2.5 rounded-xl border text-left transition bg-[#0c0e13] border-slate-800 text-slate-300"><strong>🩹 Yaraları Sarma &amp; Sır Paylaşımı</strong> — Şifa &amp; sabah hatırası</button>
+          <button type="button" data-rmoment="resonance" class="p-2.5 rounded-xl border text-left transition bg-[#0c0e13] border-slate-800 text-slate-300"><strong>☯ Çift Ruh Rezonansı (Yin–Yang)</strong> — Element uyumu (+%4 Doğa Yasası)</button>
+        </div>
+      </div>
+      <button id="btn-confirm-romance" type="button" class="w-full py-2.5 rounded-xl bg-gradient-to-r from-rose-600 to-purple-600 hover:from-rose-500 hover:to-purple-500 text-white font-bold text-xs transition">Geceyi Başlat (1 Ay)</button>
+    </div>
+  </div>
+
+  <!-- MODAL: RESET CONFIRMATION -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-sm w-full rounded-2xl bg-[#111318] border border-slate-700 p-5 space-y-4">
+      <h3 class="font-xianxia text-base font-bold text-amber-200">Mevcut Hayatı Terk Et?</h3>
+      <p class="text-xs text-slate-300 leading-relaxed">Karakter oluşturma ekranına döneceksin. Devam etmeden önce dilersen oyunu kaydedebilirsin.</p>
+      <div class="flex justify-end gap-2">
+        <button id="btn-cancel-reset" type="button" class="px-3.5 py-2 rounded-xl bg-slate-800 text-slate-200 text-xs font-medium hover:bg-slate-700">İptal</button>
+        <button id="btn-confirm-reset" type="button" class="px-3.5 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold hover:bg-rose-500">Yeni Karakter</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: FAZ 2 3D CHARACTER & COSMETIC SHOWCASE -->
+  <div id="modal-showcase-3d" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-xl rounded-2xl bg-[#0e1118] border border-indigo-500/60 p-4 sm:p-5 space-y-3 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h3 class="font-xianxia text-base font-bold text-indigo-200">3D Karakter, Qi Aurası &amp; Kozmetik Vitrini</h3>
+          <p id="showcase3d-meta" class="text-[11px] text-slate-400 mt-0.5">Parmağınla veya fareyle sürükleyerek 360° döndür.</p>
+        </div>
+        <button id="btn-close-showcase-3d" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div id="showcase3d-canvas-host" class="w-full h-[290px] sm:h-[330px] rounded-xl overflow-hidden border border-slate-800 bg-gradient-to-b from-[#0b1020] to-[#05070c] touch-none cursor-grab"></div>
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <button id="btn-showcase3d-pulse" type="button" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs transition">⚡ Alem Kırma / Kesiş Efekti</button>
+        <button id="btn-showcase3d-spin" type="button" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition">Dönüş: Açık</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="src/modules/01-audio-data.js"></script>
+  <script src="src/modules/02-state-helpers.js"></script>
+  <script src="src/modules/03-story-engine.js"></script>
+  <script src="src/modules/04-cultivation-craft.js"></script>
+  <script src="src/modules/05-ui-render.js"></script>
+  <script src="src/modules/06-lore-geopolitics.js"></script>
+  <script src="src/modules/07-live-ai.js"></script>
+  <script src="src/modules/08-expansions.js"></script>
+  <script src="src/modules/09-combat-social.js"></script>
+  <script src="src/modules/10-events-bootstrap.js"></script>
+  <script src="src/modules/11-map25d-diorama.js"></script>
+  <script src="src/modules/12-showcase-3d.js"></script>
+  <script src="src/modules/13-pwa-mobile.js"></script>
+  <script src="src/modules/14-polish-audio-cloud.js"></script>
+  <!-- MODAL: FAZ 3 CROSS-DEVICE SAVE TRANSFER -->
+  <div id="modal-save-transfer" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="w-full max-w-lg rounded-2xl bg-[#0e1118] border border-sky-500/60 p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-2.5">
+        <div>
+          <h3 class="font-xianxia text-base font-bold text-sky-200">Cihazlar Arası Kayıt Taşıma</h3>
+          <p class="text-[11px] text-slate-400 mt-0.5">Telefon ve bilgisayar arasında kayıt kodunu kopyalayıp anında aktar.</p>
+        </div>
+        <button id="btn-close-save-transfer" type="button" class="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300"><i data-lucide="x" class="w-4 h-4"></i></button>
+      </div>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-xs font-bold text-amber-200">1. Mevcut Kaydını Dışa Aktar</label>
+          <button id="btn-copy-save-code" type="button" class="px-3 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-[11px] transition">Kodu Kopyala</button>
+        </div>
+        <textarea id="save-export-code" readonly rows="3" class="w-full rounded-xl bg-[#07090f] border border-slate-800 p-2.5 text-[10px] text-slate-300 font-mono focus:outline-none"></textarea>
+      </div>
+      <div class="space-y-2 pt-2 border-t border-slate-800">
+        <label class="text-xs font-bold text-teal-200">2. Başka Cihazdan Kayıt Kodu Yükle</label>
+        <textarea id="save-import-code" rows="3" placeholder="KDAO3:... ile başlayan kayıt kodunu buraya yapıştır" class="w-full rounded-xl bg-[#07090f] border border-slate-700 p-2.5 text-[10px] text-slate-200 font-mono focus:border-teal-400 focus:outline-none"></textarea>
+        <button id="btn-import-save-code" type="button" class="w-full py-2 rounded-xl bg-teal-600 hover:bg-teal-500 text-slate-950 font-bold text-xs transition">Kayıt Kodunu Yükle ve Devam Et</button>
+      </div>
+    </div>
+  </div>
+
+
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>

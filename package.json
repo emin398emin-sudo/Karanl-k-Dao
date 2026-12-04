@@ -1,0 +1,19 @@
+{
+  "name": "karanlik-dao",
+  "version": "3.0.0",
+  "description": "Karanlık Dao — Final Modüler Xianxia Simülasyonu (Faz 1+2+3 · GitHub Pages + PWA + Android APK)",
+  "private": true,
+  "scripts": {
+    "sync:www": "node scripts/sync-www.js",
+    "cap:sync": "node scripts/sync-www.js && npx cap sync android",
+    "cap:add:android": "node scripts/sync-www.js && npx cap add android",
+    "cap:open:android": "npx cap open android"
+  },
+  "dependencies": {
+    "@capacitor/core": "^6.1.2"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.1.2",
+    "@capacitor/cli": "^6.1.2"
+  }
+}

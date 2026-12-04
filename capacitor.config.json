@@ -1,0 +1,13 @@
+{
+  "appId": "com.karanlikdao.xianxia",
+  "appName": "Karanlık Dao",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#0a0b0e",
+    "allowMixedContent": true
+  },
+  "server": {
+    "androidScheme": "https"
+  }
+}
