@@ -1,4 +1,4 @@
-const CACHE_NAME = 'karanlik-dao-final-v1796414422';
+const CACHE_NAME = 'karanlik-dao-final-v1796415427';
 const CORE_ASSETS = [
   "./",
   "./index.html",
