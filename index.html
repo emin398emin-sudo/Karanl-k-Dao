@@ -1720,15 +1720,44 @@
 
       <div class="grid grid-cols-1 md:grid-cols-12 gap-3.5 items-start">
         <div class="md:col-span-5 space-y-2">
-          <div id="npc3d-canvas-host" class="w-full h-[300px] sm:h-[360px] rounded-2xl overflow-hidden border border-rose-500/35 bg-gradient-to-b from-[#171226] via-[#0c0f1a] to-[#06070c] touch-none cursor-grab"></div>
-          <div class="flex items-center justify-between gap-1.5">
-            <div class="inline-flex gap-1">
-              <button id="btn-npc3d-zoom-in" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">+</button>
-              <button id="btn-npc3d-zoom-out" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">−</button>
-              <button id="btn-npc3d-spin" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px]">Dönüş: Açık</button>
-            </div>
-            <button id="btn-npc3d-reset" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-900 border border-amber-500/40 text-amber-200 hover:bg-amber-950 text-[11px] font-semibold">İmza Tarzına Dön</button>
+          <!-- 3-Mode Hybrid Switcher -->
+          <div class="flex gap-1 bg-[#07090f] p-1 rounded-xl border border-slate-800">
+            <button type="button" data-npc-vmode="naraka25d" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-bold bg-amber-500 text-slate-950 transition">Canlı 2.5D</button>
+            <button type="button" data-npc-vmode="glb3d" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 transition">.GLB 3D</button>
+            <button type="button" data-npc-vmode="stylized3d" class="flex-1 py-1.5 px-2 rounded-lg text-[11px] font-semibold bg-slate-800 text-slate-300 transition">Stilize 3D</button>
           </div>
+
+          <!-- MODE 1: NARAKA LIVE 2.5D STAGE -->
+          <div id="npc25d-stage" class="space-y-2">
+            <div id="npc25d-card" class="relative w-full h-[340px] sm:h-[395px] rounded-2xl overflow-hidden border border-rose-500/40 bg-[#070810] select-none touch-none">
+              <img id="npc25d-img" src="assets/images/npcs/yue_qing.jpg" alt="Kadın NPC" class="w-full h-full object-cover object-top transition-transform duration-150 will-change-transform" />
+              <canvas id="npc25d-fx-canvas" class="absolute inset-0 w-full h-full pointer-events-none"></canvas>
+              <div class="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-2.5 pointer-events-none">
+                <div id="npc25d-outfit-badge" class="text-[10px] text-amber-200 font-semibold truncate">Antik · Zarif İpek Hanfu</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- MODE 2 & 3: THREE.JS 3D STAGE (.GLB PBR + STYLIZED 3D) -->
+          <div id="npc3d-stage" class="hidden space-y-2">
+            <div id="npc3d-canvas-host" class="w-full h-[320px] sm:h-[365px] rounded-2xl overflow-hidden border border-rose-500/35 bg-gradient-to-b from-[#171226] via-[#0c0f1a] to-[#06070c] touch-none cursor-grab"></div>
+            <div id="npc-glb-toolbar" class="hidden p-2 rounded-xl bg-[#090c14] border border-indigo-500/40 space-y-1.5">
+              <div id="npc-glb-status" class="text-[10px] text-indigo-200 leading-snug">assets/models/ içinden .glb aranıyor veya telefondan seçebilirsin.</div>
+              <label class="block w-full text-center py-1.5 px-2 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-bold cursor-pointer transition">
+                Telefondan .GLB / .VRM Model Test Et
+                <input id="input-npc-glb-file" type="file" accept=".glb,.gltf,.vrm" class="hidden" />
+              </label>
+            </div>
+            <div class="flex items-center justify-between gap-1.5">
+              <div class="inline-flex gap-1">
+                <button id="btn-npc3d-zoom-in" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">+</button>
+                <button id="btn-npc3d-zoom-out" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold">−</button>
+                <button id="btn-npc3d-spin" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-[11px]">Dönüş: Açık</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-npc3d-reset" type="button" class="w-full py-1.5 rounded-lg bg-slate-900 border border-amber-500/40 text-amber-200 hover:bg-amber-950 text-[11px] font-semibold">İmza Tarzına Dön</button>
         </div>
 
         <div class="md:col-span-7 space-y-3">

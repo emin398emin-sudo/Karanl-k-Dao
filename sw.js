@@ -1,4 +1,4 @@
-const CACHE_NAME = 'karanlik-dao-final-v5';
+const CACHE_NAME = 'karanlik-dao-final-v1796414422';
 const CORE_ASSETS = [
   "./",
   "./index.html",
@@ -38,7 +38,15 @@ const CORE_ASSETS = [
   "./assets/images/art_16.jpg",
   "./assets/images/art_17.jpg",
   "./assets/images/art_18.jpg",
-  "./assets/images/icon-512.png"
+  "./assets/images/icon-512.png",
+  "./assets/images/npcs/bai_mei.jpg",
+  "./assets/images/npcs/lin_shuang.jpg",
+  "./assets/images/npcs/lin_xue.jpg",
+  "./assets/images/npcs/su_ling.jpg",
+  "./assets/images/npcs/su_wan.jpg",
+  "./assets/images/npcs/su_yan.jpg",
+  "./assets/images/npcs/ye_qing.jpg",
+  "./assets/images/npcs/yue_qing.jpg"
 ];
 
 self.addEventListener('install', (event) => {
